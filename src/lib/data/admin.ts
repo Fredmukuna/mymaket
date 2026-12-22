@@ -90,16 +90,21 @@ export interface AccountRow {
   id: string; name: string; email: string; role: "admin" | "creator" | "customer";
   store: { id: string; name: string; handle: string; status: string } | null;
   country: string | null; joined: string; lastSeen: string | null; banned: boolean;
+  /** Store has sales or payouts: must be kept, so the account can only be banned. */
+  hasSales?: boolean;
 }
 
 export async function getAccounts(): Promise<AccountRow[]> {
   if (isDemoMode) return DEMO_ACCOUNTS;
   const db = getAdminSupabase();
-  const [{ data: users }, { data: stores }, { data: seen }] = await Promise.all([
+  const [{ data: users }, { data: stores }, { data: seen }, { data: sold }, { data: paid }] = await Promise.all([
     db.from("imaket_users").select("id, full_name, email, role, country, created_at, is_banned").order("created_at", { ascending: false }).limit(5000),
     db.from("imaket_creators").select("id, user_id, store_name, handle, status"),
     db.rpc("imaket_accounts_last_seen"),
+    db.from("imaket_order_items").select("creator_id").limit(20000),
+    db.from("imaket_payouts").select("creator_id").limit(20000),
   ]);
+  const withSales = new Set([...(sold ?? []), ...(paid ?? [])].map((r) => r.creator_id as string));
   const storeBy = new Map((stores ?? []).map((s) => [s.user_id as string, s]));
   const seenBy = new Map(((seen ?? []) as { user_id: string; last_seen: string | null }[]).map((s) => [s.user_id, s.last_seen]));
   return (users ?? []).map((u) => {
@@ -108,6 +113,7 @@ export async function getAccounts(): Promise<AccountRow[]> {
       id: u.id, name: u.full_name ?? u.email.split("@")[0], email: u.email, role: u.role, country: u.country ?? null,
       joined: u.created_at, lastSeen: seenBy.get(u.id) ?? null, banned: !!u.is_banned,
       store: s ? { id: s.id, name: s.store_name, handle: s.handle, status: s.status } : null,
+      hasSales: s ? withSales.has(s.id) : false,
     };
   });
 }
@@ -191,7 +197,7 @@ const DEMO_ACCOUNTS: AccountRow[] = [
   { id: "a3", name: "Kelvin Banda", email: "kbanda@example.com", role: "customer", store: { id: "s3", name: "Banda Leather Co.", handle: "banda-leather", status: "pending" }, country: "MW", joined: ago(14), lastSeen: ago(13.5), banned: false },
   { id: "a4", name: "Lindiwe Dube", email: "lindiwe@example.com", role: "customer", store: null, country: "ZA", joined: ago(17), lastSeen: ago(4), banned: false },
   { id: "a5", name: "Ruth Kabwe", email: "ruth.k@example.com", role: "customer", store: { id: "s5", name: "Ruka Beauty", handle: "ruka", status: "pending" }, country: "ZM", joined: ago(22), lastSeen: ago(20), banned: false },
-  { id: "a6", name: "Tariro Moyo", email: "tariro@example.com", role: "creator", store: { id: "s6", name: "Harare Threads", handle: "harare-threads", status: "active" }, country: "ZW", joined: ago(44), lastSeen: ago(16), banned: false },
+  { id: "a6", name: "Tariro Moyo", email: "tariro@example.com", role: "creator", store: { id: "s6", name: "Harare Threads", handle: "harare-threads", status: "active" }, country: "ZW", joined: ago(44), lastSeen: ago(16), banned: false, hasSales: true },
   { id: "a7", name: "Joseph Lungu", email: "jlungu@example.com", role: "customer", store: null, country: "ZM", joined: ago(50), lastSeen: ago(49.9), banned: false },
   { id: "a8", name: "Grace Nyirenda", email: "grace.ny@example.com", role: "customer", store: null, country: "ZM", joined: ago(66), lastSeen: ago(21), banned: false },
 ];

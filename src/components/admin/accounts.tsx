@@ -3,14 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Download, Search } from "lucide-react";
+import { Download, Search, Trash2 } from "lucide-react";
+import { Modal } from "@/components/ui/modal";
 import { Avatar } from "@/components/ui/primitives";
 import { cn, formatDate } from "@/lib/utils";
 
 export interface AccountView {
   id: string; name: string; email: string; role: "admin" | "creator" | "customer";
   store: { id: string; name: string; handle: string; status: string } | null;
-  country: string | null; countryLabel: string; joined: string; lastSeen: string | null; banned: boolean;
+  country: string | null; countryLabel: string; joined: string; lastSeen: string | null; banned: boolean; hasSales?: boolean;
 }
 
 type Filter = "all" | "customer" | "creator" | "pending";
@@ -35,6 +36,7 @@ function TypeBadge({ a }: { a: AccountView }) {
 }
 
 export function AccountsTable({ accounts }: { accounts: AccountView[] }) {
+  const [deleting, setDeleting] = useState<AccountView | null>(null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [country, setCountry] = useState("");
@@ -88,7 +90,7 @@ export function AccountsTable({ accounts }: { accounts: AccountView[] }) {
           <thead>
             <tr className="border-b border-black/20 text-left text-muted">
               <th className="px-3 py-2.5 font-medium">Name</th><th className="px-3 py-2.5 font-medium">Email</th><th className="px-3 py-2.5 font-medium">Type</th>
-              <th className="px-3 py-2.5 font-medium">Country</th><th className="px-3 py-2.5 font-medium">Joined</th><th className="px-3 py-2.5 font-medium">Last seen</th>
+              <th className="px-3 py-2.5 font-medium">Country</th><th className="px-3 py-2.5 font-medium">Joined</th><th className="px-3 py-2.5 font-medium">Last seen</th><th className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -108,13 +110,76 @@ export function AccountsTable({ accounts }: { accounts: AccountView[] }) {
                 <td className="px-3 py-3 whitespace-nowrap">{a.countryLabel}</td>
                 <td className="px-3 py-3 whitespace-nowrap">{when(a.joined)}</td>
                 <td className="px-3 py-3 whitespace-nowrap">{when(a.lastSeen)}</td>
+                <td className="px-3 py-3 text-right">
+                  {a.role !== "admin" && (
+                    <button type="button" onClick={() => setDeleting(a)} aria-label={`Delete ${a.name}`} title="Delete account"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-danger/10 hover:text-danger">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={6} className="px-3 py-10 text-center text-muted">No accounts match.</td></tr>}
+            {!rows.length && <tr><td colSpan={7} className="px-3 py-10 text-center text-muted">No accounts match.</td></tr>}
           </tbody>
         </table>
       </div>
+      <DeleteAccount account={deleting} onClose={() => setDeleting(null)} />
     </section>
+  );
+}
+
+function DeleteAccount({ account, onClose }: { account: AccountView | null; onClose: () => void }) {
+  const router = useRouter();
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const close = () => { setTyped(""); onClose(); };
+  const blocked = !!account?.hasSales;
+
+  async function remove() {
+    if (!account) return;
+    setBusy(true);
+    const res = await fetch(`/api/admin/accounts/${account.id}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return toast.error(data?.error ?? "Couldn't delete the account.");
+    toast.success(`${account.name}'s account was deleted.`);
+    close();
+    router.refresh();
+  }
+
+  return (
+    <Modal open={!!account} onClose={close} title={blocked ? "This account can't be deleted" : "Delete this account?"}
+      footer={
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={close} className="h-10 rounded-full border border-black/20 px-5 text-sm font-semibold hover:border-black">{blocked ? "OK" : "Cancel"}</button>
+          {!blocked && (
+            <button type="button" onClick={remove} disabled={typed !== "DELETE" || busy}
+              className="h-10 rounded-full bg-danger px-5 text-sm font-semibold text-white disabled:opacity-40">{busy ? "Deleting…" : "Delete forever"}</button>
+          )}
+        </div>
+      }>
+      {account && (
+        <div className="space-y-4 text-sm">
+          <div className="flex items-center gap-3 border border-black/15 p-3">
+            <Avatar name={account.name} size={36} />
+            <span className="min-w-0"><b className="block truncate font-semibold">{account.name}</b><span className="block truncate text-muted">{account.email}</span></span>
+          </div>
+          {blocked ? (
+            <p>The store <b>{account.store?.name}</b> has sales or payouts. Those records have to be kept for your accounts, so this account can&apos;t be deleted. To stop them using myMaket, <b>ban</b> them on the Users page and <b>suspend</b> the store on the Creators page.</p>
+          ) : (
+            <>
+              <p>This permanently deletes their login, profile, wishlist, reviews, group posts and messages.{account.store && <> Their store <b>{account.store.name}</b> and all its products are deleted too.</>} Orders they placed are kept for your records, without their account.</p>
+              <p className="font-semibold text-danger">This can&apos;t be undone.</p>
+              <label className="block">
+                <span className="mb-1.5 block">Type <b>DELETE</b> to confirm</span>
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="h-11 w-full border border-black/30 px-3 outline-none focus:border-black" aria-label="Type DELETE to confirm" />
+              </label>
+            </>
+          )}
+        </div>
+      )}
+    </Modal>
   );
 }
 
