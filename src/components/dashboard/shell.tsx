@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3, Banknote, Boxes, CreditCard, Download, ExternalLink, Gavel, Heart, LayoutDashboard, LogOut, Menu,
-  Package, Percent, Receipt, Settings, ShieldCheck, Store, Tags, UserCog, Users, Share2, X, Megaphone } from "lucide-react";
+  Package, Percent, Receipt, Settings, ShieldCheck, Store, Tags, UserCog, Users, Share2, X, Megaphone, Eye, UserPlus } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { NotificationDropdown } from "./notification-dropdown";
 import { Avatar } from "@/components/ui/primitives";
@@ -50,6 +50,8 @@ const NAV: Record<Area, { group?: string; items: NavItem[] }[]> = {
   admin: [
     { items: [
       { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+      { href: "/admin/visitors", label: "Visitors", icon: Eye },
+      { href: "/admin/accounts", label: "New accounts", icon: UserPlus },
       { href: "/admin/moderation", label: "Moderation", icon: Gavel },
       { href: "/admin/creators", label: "Creators", icon: Store },
       { href: "/admin/users", label: "Users", icon: UserCog },

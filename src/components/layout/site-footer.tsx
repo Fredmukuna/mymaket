@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoMark } from "./logo";
 import { NewsletterLink } from "@/components/marketing/newsletter";
+import { getSiteFlags } from "@/lib/site-flags";
 import { getSiteContent } from "@/lib/site-content";
 
 const POLICIES: [string, string][] = [
@@ -22,7 +23,8 @@ const SHOP: [string, string][] = [
 const link = "hover:underline hover:underline-offset-4";
 
 export async function SiteFooter() {
-  const c = await getSiteContent();
+  const [c, flags] = await Promise.all([getSiteContent(), getSiteFlags()]);
+  const shop = SHOP.filter(([href]) => (href !== "/groups" || flags.groups_enabled) && (href !== "/members" || flags.members_enabled));
   const socials = ([["Facebook", c.facebook], ["Tiktok", c.tiktok], ["Instagram", c.instagram]] as const).filter(([, url]) => url);
 
   return (
@@ -68,7 +70,7 @@ export async function SiteFooter() {
           <div>
             <p className="mb-2">Shop</p>
             <ul className="space-y-0.5 text-[16px] xl:text-base">
-              {SHOP.map(([href, label]) => <li key={href}><Link href={href} className={link}>{label}</Link></li>)}
+              {shop.map(([href, label]) => <li key={href}><Link href={href} className={link}>{label}</Link></li>)}
             </ul>
           </div>
           <p className="max-w-[12rem]">© 2026 by myMaket. Powered and secured by <span className="underline underline-offset-2">HCA.</span></p>

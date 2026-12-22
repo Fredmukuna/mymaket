@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
   const configured = Object.fromEntries(Object.values(PROVIDERS).map((p) => [p.id, p.isConfigured()]));
   return (
     <>
-      <PageHeader title="Platform settings" description="Changes apply immediately for every store." />
+      <PageHeader title="Platform settings" description="Turn features on and off. Changes apply straight away for every visitor and store." />
       <PlatformSettingsForm settings={settings} configured={configured} />
     </>
   );

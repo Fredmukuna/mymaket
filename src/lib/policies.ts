@@ -50,7 +50,7 @@ export const POLICIES: Record<string, { title: string; updated: string; sections
       ["What other members see", "If your profile is public, other signed-in members can see your name, photo, short bio, store and follower count in the Members directory. You can hide your profile in account settings. Posts and comments in public groups are visible to anyone."],
       ["Where data is stored", "Data is stored with our hosting and database providers (Vercel and Supabase) in secure data centres, which may be outside your country."],
       ["Your rights", "You can view and update your details in account settings, download your data or ask us to delete your account by contacting us using the details in the footer."],
-      ["Cookies", "We use essential cookies to keep you signed in and remember your cart, and a referral cookie when you arrive through an affiliate link."],
+      ["Cookies", "We use essential cookies to keep you signed in and remember your cart, a referral cookie when you arrive through an affiliate link, and an anonymous visitor cookie so we can count visits. Visit counts record the page, the country, the type of device and the site you came from. We don't store your IP address and we don't track you on other sites."],
     ],
   },
   accessibility: {

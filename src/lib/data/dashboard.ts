@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_FLAGS } from "@/lib/site-flags";
 import { getAdminSupabase, getServerSupabase } from "@/lib/supabase/server";
 import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/data/columns";
 import { isDemoMode } from "@/lib/env";
@@ -273,9 +274,10 @@ export async function getAllPayouts(): Promise<(Payout & { creator?: Pick<Creato
 
 export async function getPlatformSettings(): Promise<Record<string, unknown>> {
   const defaults = {
-    fee_percent: 5, payout_hold_days: 7, auto_approve_products: false, maintenance_mode: false,
+    fee_percent: 5, payout_hold_days: 7, auto_approve_products: false,
     enabled_providers: ["flutterwave", "dusupay", "mobile_money", "stripe", "paypal"],
     min_payout: { ZMW: 100, NGN: 5000, KES: 500, GHS: 50, UGX: 20000, USD: 10 },
+    ...DEFAULT_FLAGS, maintenance_mode: false,
   };
   if (isDemoMode) return defaults;
   const supabase = (await getServerSupabase())!;

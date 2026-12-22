@@ -4,6 +4,7 @@ import { CartButton, CartDrawer } from "./cart-drawer";
 import { MobileNav } from "./mobile-nav";
 import { AccountMenu } from "./account-menu";
 import { getSession } from "@/lib/auth";
+import { getSiteFlags } from "@/lib/site-flags";
 
 export const NAV = [
   ["/marketplace", "All Products"],
@@ -15,7 +16,9 @@ export const NAV = [
 ] as const;
 
 export async function SiteHeader() {
-  const session = await getSession();
+  const [session, flags] = await Promise.all([getSession(), getSiteFlags()]);
+  const hidden = new Set([...(flags.groups_enabled ? [] : ["/groups"]), ...(flags.members_enabled ? [] : ["/members"])]);
+  const nav = NAV.filter(([href]) => !hidden.has(href));
   const user = session
     ? {
         name: session.user.full_name ?? session.user.email,
@@ -34,7 +37,7 @@ export async function SiteHeader() {
           <div className="lg:hidden"><AccountMenu user={user} compact /></div>
 
           <nav className="hidden min-w-0 max-w-[calc(50%-90px)] items-center gap-0.5 overflow-x-auto scrollbar-none lg:flex" aria-label="Main">
-            {NAV.map(([href, label]) => (
+            {nav.map(([href, label]) => (
               <Link key={href} href={href} className="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-sm font-semibold hover:underline hover:underline-offset-4 xl:text-base">
                 {label}
               </Link>
@@ -46,7 +49,7 @@ export async function SiteHeader() {
           <div className="ml-auto flex items-center gap-1">
             <div className="hidden lg:block"><AccountMenu user={user} /></div>
             <CartButton />
-            <MobileNav signedIn={!!user} />
+            <MobileNav signedIn={!!user} hidden={[...hidden]} />
           </div>
         </div>
       </header>

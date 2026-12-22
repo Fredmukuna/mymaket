@@ -3,6 +3,7 @@ import { fail, ok, parseBody } from "@/lib/api";
 import { getApiSession } from "@/lib/auth";
 import { getAdminSupabase, getServerSupabase } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/env";
+import { getSiteFlags } from "@/lib/site-flags";
 
 const schema = z.object({
   productId: z.string().min(1),
@@ -15,6 +16,7 @@ const schema = z.object({
 export async function POST(req: Request) {
   const session = await getApiSession();
   if (!session) return fail("Log in with the account you bought with to leave a review.", 401);
+  if (!(await getSiteFlags()).reviews_enabled) return fail("Reviews are switched off right now.", 403);
   const body = await parseBody(req, schema);
   if ("response" in body) return body.response;
   if (isDemoMode) return ok({ review: { id: "demo" }, demo: true }, { status: 201 });

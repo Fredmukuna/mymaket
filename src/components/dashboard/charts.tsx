@@ -63,3 +63,44 @@ export function OrdersBarChart({ data, height = 220 }: { data: { day: string; or
     </div>
   );
 }
+
+/** Visitors over time (area) with sign-ups as a second line. Labels adapt to hours, days or months. */
+export function VisitorsChart({ data, bucket, height = 280, primary = "visitors", primaryName = "Visitors", second, secondName }: {
+  data: Record<string, number | string>[]; bucket: "hour" | "day" | "month"; height?: number;
+  primary?: string; primaryName?: string; second?: string; secondName?: string;
+}) {
+  const fmt = (d: string) => {
+    const t = new Date(d);
+    return bucket === "hour" ? t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+      : bucket === "month" ? t.toLocaleDateString("en-GB", { month: "short" })
+      : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+  return (
+    <div style={{ height }} role="img" aria-label={`${primaryName} over time chart`}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="vis" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgb(var(--brand))" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="rgb(var(--brand))" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="rgb(var(--border))" strokeDasharray="3 4" />
+          <XAxis dataKey="t" {...axis} tickFormatter={fmt} minTickGap={24} />
+          <YAxis {...axis} allowDecimals={false} tickFormatter={(v: number) => formatCompact(v)} width={44} />
+          <Tooltip
+            cursor={{ stroke: "rgb(var(--muted))", strokeDasharray: "3 3" }}
+            content={({ active, payload, label }) => !active || !payload?.length ? null : (
+              <div className="rounded-xl border bg-surface px-3 py-2 text-sm shadow-card">
+                <p className="mb-1 text-xs text-muted">{bucket === "hour" ? fmt(String(label)) : new Date(String(label)).toLocaleDateString("en-GB", bucket === "month" ? { month: "long", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" })}</p>
+                {payload.map((p) => <p key={String(p.dataKey)} className="flex items-center gap-2 font-medium"><span className="h-2 w-2 rounded-full" style={{ background: p.color }} />{p.name}: {Number(p.value).toLocaleString()}</p>)}
+              </div>
+            )}
+          />
+          <Area type="monotone" dataKey={primary} name={primaryName} stroke="rgb(var(--brand))" strokeWidth={2.25} fill="url(#vis)" activeDot={{ r: 4 }} />
+          {second && <Area type="monotone" dataKey={second} name={secondName} stroke="rgb(var(--accent))" strokeWidth={2} fill="transparent" />}
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

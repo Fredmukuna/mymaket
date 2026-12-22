@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { JoinAffiliate } from "@/components/product/join-affiliate";
 import { getCreatorByHandle } from "@/lib/data/catalog";
 import { getSession } from "@/lib/auth";
+import { getSiteFlags } from "@/lib/site-flags";
 
 export const metadata: Metadata = { title: "Become an affiliate" };
 
 export default async function AffiliateJoinPage({ params }: { params: Promise<{ handle: string }> }) {
   const creator = await getCreatorByHandle((await params).handle);
-  if (!creator) notFound();
+  if (!creator || !(await getSiteFlags()).affiliates_enabled) notFound();
   const session = await getSession();
   return (
     <div className="container max-w-xl py-20">

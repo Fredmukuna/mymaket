@@ -4,6 +4,7 @@ import { getApiSession } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/env";
 import { PUBLIC_CREATOR_COLUMNS } from "@/lib/data/columns";
+import { getSiteFlags } from "@/lib/site-flags";
 
 const schema = z.object({ handle: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9_-]{1,30}[a-z0-9]$/, "Store links are 3–32 letters, numbers, - or _.") });
 
@@ -12,6 +13,7 @@ export async function POST(req: Request) {
   const session = await getApiSession();
   if (!session) return fail("Log in first.", 401);
   if (session.creator) return ok({ creator: session.creator });
+  if (!(await getSiteFlags()).new_stores_enabled) return fail("New stores are paused right now. Please try again later.", 403);
   const body = await parseBody(req, schema);
   if ("response" in body) return body.response;
   if (isDemoMode) return ok({ demo: true });

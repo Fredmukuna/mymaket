@@ -13,6 +13,7 @@ import { Avatar } from "@/components/ui/primitives";
 import { getProductBySlug, getProductReviews, getRelatedProducts } from "@/lib/data/catalog";
 import { absoluteUrl, formatDate, formatMoney, PRODUCT_TYPE_LABEL, timeAgo } from "@/lib/utils";
 import type { Product } from "@/lib/types";
+import { getSiteFlags } from "@/lib/site-flags";
 
 type Params = Promise<{ slug: string }>;
 
@@ -59,7 +60,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p || p.status !== "published") notFound();
-  const [reviews, related] = await Promise.all([getProductReviews(p.id), getRelatedProducts(p)]);
+  const [reviews, related, flags] = await Promise.all([getProductReviews(p.id), getRelatedProducts(p), getSiteFlags()]);
   const dist = [5, 4, 3, 2, 1].map((n) => ({ n, c: reviews.filter((r) => r.rating === n).length }));
 
   const jsonLd = {
@@ -212,7 +213,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-8"><ReviewForm productId={p.id} /></div>
+            {flags.reviews_enabled && <div className="mt-8"><ReviewForm productId={p.id} /></div>}
           </section>
         </div>
       </div>

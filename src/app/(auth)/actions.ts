@@ -7,6 +7,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { env, isDemoMode } from "@/lib/env";
 import { rateLimit } from "@/lib/api";
 import { siteHost } from "@/lib/utils";
+import { getSiteFlags } from "@/lib/site-flags";
 
 export type AuthState = { error?: string; success?: string; fields?: Record<string, string> } | undefined;
 
@@ -49,6 +50,10 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
   if (isDemoMode) redirect("/verify-email?demo=1");
   if (await limited("register")) return { error: "Too many attempts. Wait a minute and try again.", fields };
+
+  const flags = await getSiteFlags();
+  if (!flags.signups_enabled) return { error: "New sign-ups are paused right now. Please try again later.", fields };
+  if (parsed.data.role === "creator" && !flags.new_stores_enabled) return { error: "New stores are paused right now. You can still sign up to shop.", fields };
 
   const supabase = (await getServerSupabase())!;
   if (parsed.data.role === "creator" && parsed.data.handle) {

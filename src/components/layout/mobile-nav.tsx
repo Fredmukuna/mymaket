@@ -17,7 +17,8 @@ const ITEMS: [string, string][] = [
 ];
 
 /** Full-screen lime menu, as on the Wix mobile site. */
-export function MobileNav({ signedIn }: { signedIn: boolean }) {
+export function MobileNav({ signedIn, hidden = [] }: { signedIn: boolean; hidden?: string[] }) {
+  const items = ITEMS.filter(([href]) => !hidden.includes(href));
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   useEffect(() => {
@@ -40,7 +41,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
             </div>
             <nav className="flex-1 overflow-y-auto px-6 pb-10 pt-6">
               <ul className="space-y-1">
-                {ITEMS.map(([href, label]) => (
+                {items.map(([href, label]) => (
                   <li key={href}><Link href={href} onClick={close} className="block py-2 font-display text-[2rem] leading-tight tracking-[-0.03em]">{label}</Link></li>
                 ))}
                 <li><Link href={signedIn ? "/dashboard" : "/login"} onClick={close} className="block py-2 font-display text-[2rem] leading-tight tracking-[-0.03em]">{signedIn ? "My Account" : "Log In"}</Link></li>

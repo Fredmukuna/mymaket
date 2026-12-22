@@ -31,5 +31,6 @@ export async function GET(req: Request) {
   }
 
   const { data: cancelled } = await db.from("imaket_orders").update({ status: "cancelled" }).eq("status", "pending").lt("created_at", since).select("id");
+  await db.rpc("imaket_trim_page_views"); // visits older than 13 months
   return NextResponse.json({ ok: true, recovered, cancelled: cancelled?.length ?? 0 });
 }

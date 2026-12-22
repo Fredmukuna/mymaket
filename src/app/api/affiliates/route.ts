@@ -3,6 +3,7 @@ import { fail, ok, parseBody } from "@/lib/api";
 import { getApiSession } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/env";
+import { getSiteFlags } from "@/lib/site-flags";
 
 const schema = z.object({ creatorId: z.string().min(1) });
 
@@ -10,6 +11,7 @@ const schema = z.object({ creatorId: z.string().min(1) });
 export async function POST(req: Request) {
   const session = await getApiSession();
   if (!session) return fail("Log in to become an affiliate.", 401);
+  if (!(await getSiteFlags()).affiliates_enabled) return fail("Affiliate links are switched off right now.", 403);
   const body = await parseBody(req, schema);
   if ("response" in body) return body.response;
   const base = (session.user.full_name ?? session.user.email.split("@")[0]).replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 10) || "AFF";

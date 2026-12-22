@@ -12,6 +12,16 @@ const schema = z.object({
   maintenance_mode: z.boolean().optional(),
   enabled_providers: z.array(z.enum(["mobile_money", "flutterwave", "dusupay", "stripe", "paypal"])).optional(),
   min_payout: z.record(z.string().length(3), z.number().nonnegative()).optional(),
+  signups_enabled: z.boolean().optional(),
+  new_stores_enabled: z.boolean().optional(),
+  approve_new_stores: z.boolean().optional(),
+  groups_enabled: z.boolean().optional(),
+  members_enabled: z.boolean().optional(),
+  affiliates_enabled: z.boolean().optional(),
+  newsletter_popup_enabled: z.boolean().optional(),
+  reviews_enabled: z.boolean().optional(),
+  announcement: z.object({ enabled: z.boolean(), text: z.string().trim().max(160) }).optional(),
+  maintenance_message: z.string().trim().max(200).optional(),
 });
 
 export async function GET() {

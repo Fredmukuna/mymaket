@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Logo, LogoMark } from "@/components/layout/logo";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { Suspense } from "react";
+import { PageTracker } from "@/components/analytics/page-tracker";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <DemoBanner />
+      <Suspense fallback={null}><PageTracker /></Suspense>
       <div className="grid min-h-dvh bg-white lg:grid-cols-[1fr_minmax(0,560px)]">
         <div className="flex flex-col px-6 py-6 sm:px-12">
           <div className="flex items-center justify-between">
