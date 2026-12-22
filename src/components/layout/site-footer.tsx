@@ -53,7 +53,7 @@ export async function SiteFooter() {
               <li><Link href="/register?role=creator" className={link}>Sell on iMaket</Link></li>
             </ul>
           </div>
-          <Link href="/" aria-label="iMaket home" className="self-start sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
+          <Link href="/" aria-label="myMaket home" className="self-start sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
             <LogoMark />
           </Link>
           <ul className="space-y-0.5">
