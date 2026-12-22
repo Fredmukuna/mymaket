@@ -30,7 +30,7 @@ export function AccountMenu({ user, compact }: { user: U; compact?: boolean }) {
     );
   }
 
-  const links: [string, string][] = [
+  const links: [string, string][] = user.isAdmin ? [["/admin", "Admin panel"]] : [
     ["/dashboard/orders", "My Orders"],
     ["/dashboard/downloads", "My Library"],
     ["/dashboard/wishlist", "My Wishlist"],
@@ -38,7 +38,6 @@ export function AccountMenu({ user, compact }: { user: U; compact?: boolean }) {
     ["/dashboard/settings", "My Account"],
     ...(user.isCreator ? [["/creator", "Creator Studio"] as [string, string]] : [["/register?role=creator", "Start Selling"] as [string, string]]),
     ...(user.handle ? [[`/${user.handle}`, "My Store"] as [string, string]] : []),
-    ...(user.isAdmin ? [["/admin", "Admin"] as [string, string]] : []),
   ];
 
   return (

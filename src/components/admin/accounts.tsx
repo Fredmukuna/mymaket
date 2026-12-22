@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -100,7 +99,7 @@ export function AccountsTable({ accounts }: { accounts: AccountView[] }) {
                     <Avatar name={a.name} size={32} />
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{a.name}</span>
-                      {a.store && <Link href={`/${a.store.handle}`} className="block truncate text-xs text-brand hover:underline">{a.store.name}</Link>}
+                      {a.store && <span className="block truncate text-xs text-brand">{a.store.name} · /{a.store.handle}</span>}
                     </span>
                   </span>
                 </td>

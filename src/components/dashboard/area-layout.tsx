@@ -5,7 +5,7 @@ import { getNotifications } from "@/lib/data/dashboard";
 import type { UserRole } from "@/lib/types";
 
 type Area = "customer" | "creator" | "admin";
-const ROLES: Record<Area, UserRole[]> = { admin: ["admin"], creator: ["creator", "admin"], customer: ["customer", "creator", "admin"] };
+const ROLES: Record<Area, UserRole[]> = { admin: ["admin"], creator: ["creator"], customer: ["customer", "creator"] };
 const PATH: Record<Area, string> = { admin: "/admin", creator: "/creator", customer: "/dashboard" };
 
 /** Server layout used by /dashboard, /creator and /admin. Enforces role, loads notifications. */
@@ -14,8 +14,8 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
   const notifications = await getNotifications(session.user.id);
   const role = session.user.role;
   const areas: Area[] = session.demo
-    ? ["creator", "customer", "admin"]
-    : role === "admin" ? ["admin", "customer", ...(session.creator ? (["creator"] as Area[]) : [])]
+    ? (area === "admin" ? ["admin"] : ["creator", "customer"])
+    : role === "admin" ? ["admin"] // admin accounts are admin-only: no shop or studio links
     : role === "creator" ? ["creator", "customer"] : ["customer"];
 
   return (

@@ -152,7 +152,9 @@ export function DashboardShell({
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-[62px] items-center gap-2 border-b border-black/15 bg-white px-4 sm:px-6">
           <button className="-ml-2 rounded-xl p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <Link href="/marketplace" className="hidden text-base hover:underline sm:block">‹ Back to shop</Link>
+          {area === "admin"
+            ? <span className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="h-4 w-4 text-brand" aria-hidden />Admin panel <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-lime">Private</span></span>
+            : <Link href="/marketplace" className="hidden text-base hover:underline sm:block">‹ Back to shop</Link>}
           <div className="ml-auto flex items-center gap-1">
             <NotificationDropdown userId={user.id} initial={notifications} />
           </div>

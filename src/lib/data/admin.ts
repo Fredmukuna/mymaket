@@ -131,7 +131,7 @@ export async function getActivity(limit = 12): Promise<Activity[]> {
   const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
   const all: Activity[] = [
     ...(users.data ?? []).map((u) => ({ id: `u${u.id}`, kind: "account" as const, strong: u.full_name ?? u.email.split("@")[0], text: "created an account", at: u.created_at, href: "/admin/accounts" })),
-    ...(stores.data ?? []).map((s) => ({ id: `s${s.id}`, kind: "store" as const, strong: s.store_name, text: s.status === "pending" ? "asked to open a store" : "opened a store", at: s.created_at, href: s.status === "pending" ? "/admin/accounts" : `/${s.handle}` })),
+    ...(stores.data ?? []).map((s) => ({ id: `s${s.id}`, kind: "store" as const, strong: s.store_name, text: s.status === "pending" ? "asked to open a store" : "opened a store", at: s.created_at, href: s.status === "pending" ? "/admin/accounts" : "/admin/creators" })),
     ...(products.data ?? []).map((p) => ({ id: `p${p.id}`, kind: "product" as const, strong: one(p.creator as { store_name: string } | { store_name: string }[])?.store_name ?? "A store", text: "added a product:", extra: p.title, at: p.created_at, href: "/admin/moderation" })),
     ...(orders.data ?? []).map((o) => ({ id: `o${o.id}`, kind: "order" as const, strong: `New order ${money(o.total, o.currency)}`, text: "—", extra: (o.items as { title: string }[] | null)?.map((i) => i.title).join(", ") ?? "", at: o.paid_at as string, href: "/admin/transactions" })),
     ...(reports.data ?? []).map((r) => ({ id: `r${r.id}`, kind: "report" as const, strong: "A listing was reported:", text: "", extra: r.listing, at: r.created_at, href: "/admin/moderation" })),

@@ -6,8 +6,8 @@ import type { UserRole } from "@/lib/types";
 /** Route prefix → roles allowed. Checked in middleware AND again in layouts. */
 const PROTECTED: { prefix: string; roles: UserRole[] }[] = [
   { prefix: "/admin", roles: ["admin"] },
-  { prefix: "/creator", roles: ["creator", "admin"] },
-  { prefix: "/dashboard", roles: ["customer", "creator", "admin"] },
+  { prefix: "/creator", roles: ["creator"] },
+  { prefix: "/dashboard", roles: ["customer", "creator"] },
 ];
 
 const AUTH_PAGES = ["/login", "/register", "/forgot-password"];
@@ -50,14 +50,15 @@ export async function updateSession(request: NextRequest) {
     }
     if (!rule.roles.includes(role)) {
       const url = request.nextUrl.clone();
-      url.pathname = role === "creator" ? "/creator" : "/dashboard";
+      url.pathname = role === "admin" ? "/admin" : role === "creator" ? "/creator" : "/dashboard";
       return NextResponse.redirect(url);
     }
   }
 
   if (user && AUTH_PAGES.includes(path)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    const { data: me } = await supabase.from("imaket_users").select("role").eq("id", user.id).single();
+    url.pathname = me?.role === "admin" ? "/admin" : "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
   }

@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function CustomerSettingsPage() {
-  const { user, creator } = await requireRole(["customer", "creator", "admin"], "/dashboard/settings");
+  const { user, creator } = await requireRole(["customer", "creator"], "/dashboard/settings");
   return (
     <>
       <PageHeader title="Settings" description="Your profile, login and appearance." />

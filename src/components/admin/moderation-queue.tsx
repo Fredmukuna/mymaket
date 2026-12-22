@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, CheckCheck, X } from "lucide-react";
@@ -48,7 +47,7 @@ export function ModerationQueue({ products }: { products: Product[] }) {
             <div className="min-w-0">
               <p className="text-xs text-muted" suppressHydrationWarning>{PRODUCT_TYPE_LABEL[p.type]} · {p.category?.name ?? "No category"} · submitted {timeAgo(p.created_at)}</p>
               <h3 className="mt-1 font-sans text-lg font-semibold tracking-normal">{p.title}</h3>
-              <p className="text-sm">by <Link href={`/${p.creator?.handle}`} target="_blank" className="font-medium hover:underline">{p.creator?.store_name}</Link>{p.creator?.verified && " (verified)"}</p>
+              <p className="text-sm">by <span className="font-medium">{p.creator?.store_name}</span>{p.creator?.verified && " (verified)"}</p>
               <p className="mt-2 text-sm text-muted">{p.summary}</p>
               <p className="mt-2 font-semibold">{formatMoney(p.price, p.currency)}</p>
             </div>

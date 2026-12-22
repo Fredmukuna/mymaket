@@ -10,7 +10,7 @@ import { getWishlist } from "@/lib/data/dashboard";
 export const metadata: Metadata = { title: "Wishlist" };
 
 export default async function WishlistPage() {
-  const { user } = await requireRole(["customer", "creator", "admin"], "/dashboard/wishlist");
+  const { user } = await requireRole(["customer", "creator"], "/dashboard/wishlist");
   const items = await getWishlist(user.id);
   return (
     <>

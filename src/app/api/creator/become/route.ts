@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const session = await getApiSession();
   if (!session) return fail("Log in first.", 401);
   if (session.creator) return ok({ creator: session.creator });
+  if (session.user.role === "admin") return fail("Admin accounts can't open a store. Use a separate account to sell.", 403);
   if (!(await getSiteFlags()).new_stores_enabled) return fail("New stores are paused right now. Please try again later.", 403);
   const body = await parseBody(req, schema);
   if ("response" in body) return body.response;

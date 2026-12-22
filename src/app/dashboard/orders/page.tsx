@@ -9,7 +9,7 @@ import { formatDate, formatMoney } from "@/lib/utils";
 export const metadata: Metadata = { title: "Orders" };
 
 export default async function CustomerOrdersPage() {
-  const { user } = await requireRole(["customer", "creator", "admin"], "/dashboard/orders");
+  const { user } = await requireRole(["customer", "creator"], "/dashboard/orders");
   const orders = await getCustomerOrders(user.id);
   return (
     <>

@@ -10,7 +10,7 @@ import { getCustomerDownloads } from "@/lib/data/dashboard";
 export const metadata: Metadata = { title: "Library" };
 
 export default async function DownloadsPage() {
-  const { user } = await requireRole(["customer", "creator", "admin"], "/dashboard/downloads");
+  const { user } = await requireRole(["customer", "creator"], "/dashboard/downloads");
   const items = await getCustomerDownloads(user.id);
   return (
     <>

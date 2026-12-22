@@ -53,13 +53,13 @@ export async function requireRole(roles: UserRole[], next = "/"): Promise<Sessio
   const session = await getSession();
   if (!session) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (session.demo) return { ...session, user: { ...session.user, role: roles[0] } };
-  if (!roles.includes(session.user.role)) redirect(session.user.role === "creator" ? "/creator" : "/dashboard");
+  if (!roles.includes(session.user.role)) redirect(session.user.role === "admin" ? "/admin" : session.user.role === "creator" ? "/creator" : "/dashboard");
   return session;
 }
 
 /** Creator pages: guarantees a creator store exists (customers are sent to open one). */
 export async function requireCreator(next = "/creator") {
-  const session = await requireRole(["creator", "admin"], next);
+  const session = await requireRole(["creator"], next);
   if (!session.creator) redirect("/dashboard/settings#sell");
   return session as Session & { creator: Creator };
 }

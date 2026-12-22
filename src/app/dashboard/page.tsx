@@ -9,7 +9,7 @@ import { getCustomerDownloads, getCustomerOrders, getWishlist } from "@/lib/data
 import { formatDate, formatMoney } from "@/lib/utils";
 
 export default async function CustomerHome() {
-  const { user } = await requireRole(["customer", "creator", "admin"], "/dashboard");
+  const { user } = await requireRole(["customer", "creator"], "/dashboard");
   const [orders, downloads, wishlist] = await Promise.all([getCustomerOrders(user.id), getCustomerDownloads(user.id), getWishlist(user.id)]);
   const first = (user.full_name ?? "").split(" ")[0];
 
