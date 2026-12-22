@@ -34,7 +34,7 @@ export default async function MembersPage({ searchParams }: { searchParams: SP }
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[2.05rem]">Members</h1>
-          <p className="mt-1 text-base">{total} {total === 1 ? "member" : "members"} · creators and shoppers on iMaket</p>
+          <p className="mt-1 text-base">{total} {total === 1 ? "member" : "members"} · creators and shoppers on myMaket</p>
         </div>
         <form className="relative w-full sm:w-72" role="search">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />

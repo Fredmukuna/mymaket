@@ -1,6 +1,6 @@
-# iMaket — African creator marketplace
+# myMaket — African creator marketplace
 
-Design follows the iMaket Wix site (Harmony streetwear template): lime `#D6FF38` header/footer, Arial Black headlines, square imagery, green pill buttons, Quick View, Men/Women/New, Groups and Members.
+Design follows the myMaket Wix site (Harmony streetwear template): lime `#D6FF38` header/footer, Arial Black headlines, square imagery, green pill buttons, Quick View, Men/Women/New, Groups and Members.
 
 A full-stack marketplace where creators sell **digital downloads, online courses, services, event tickets, memberships and physical products** from their own storefront, and buyers pay with **mobile money (MTN, Airtel, Zamtel, M-Pesa…), cards or PayPal**.
 
@@ -20,7 +20,7 @@ With no Supabase keys, the app runs in **demo mode**: seeded creators and produc
 
 ## Going live (Supabase project "imaket")
 
-iMaket runs on the **`imaket_*` tables** in your Supabase project. The schema includes imaket's extras too: QR ticket check-in, service bookings, shipping rates, shipment tracking, lesson progress and reports.
+myMaket runs on the **`imaket_*` tables** in your Supabase project. The schema includes imaket's extras too: QR ticket check-in, service bookings, shipping rates, shipment tracking, lesson progress and reports.
 
 ### 1. Database
 **Already done for the live project:** all 28 tables, RLS policies, functions, triggers, storage buckets, seed categories/settings and realtime are installed.

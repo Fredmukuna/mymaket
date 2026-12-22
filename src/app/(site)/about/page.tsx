@@ -10,9 +10,9 @@ export default async function AboutPage() {
     <div className="bg-white">
       <section className="grid md:grid-cols-2">
         <div className="flex flex-col justify-center bg-lime px-6 py-16 md:px-10">
-          <h1 className="text-[2.6rem] sm:text-[3.4rem]">About iMaket</h1>
+          <h1 className="text-[2.6rem] sm:text-[3.4rem]">About myMaket</h1>
           <p className="mt-5 max-w-xl text-lg leading-[1.45]">
-            iMaket is a marketplace for independent creators. Clothing labels, illustrators, educators, event organisers and makers
+            myMaket is a marketplace for independent creators. Clothing labels, illustrators, educators, event organisers and makers
             each run their own store, and shoppers buy from all of them in one place, paying with mobile money, card or PayPal.
           </p>
         </div>
@@ -32,7 +32,7 @@ export default async function AboutPage() {
         <p className="text-lg">Based in {c.address || "Zambia"}.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/marketplace">Shop Now</ButtonLink>
-          <ButtonLink href="/register?role=creator" variant="secondary">Sell on iMaket</ButtonLink>
+          <ButtonLink href="/register?role=creator" variant="secondary">Sell on myMaket</ButtonLink>
         </div>
       </section>
     </div>

@@ -338,7 +338,7 @@ export const DEMO_COUPONS: Coupon[] = [
   { id: "cp1", creator_id: "cr-mutale", code: "MONTHEND", type: "percent", value: 20, min_order: 0, max_uses: 100, used_count: 41, starts_at: null, ends_at: daysAgo(-14), active: true },
   { id: "cp2", creator_id: "cr-mutale", code: "UNZA50", type: "fixed", value: 50, min_order: 150, max_uses: null, used_count: 112, starts_at: null, ends_at: null, active: true },
   { id: "cp3", creator_id: "cr-mutale", code: "LAUNCH", type: "percent", value: 35, min_order: 0, max_uses: 50, used_count: 50, starts_at: null, ends_at: daysAgo(30), active: false },
-  // sitewide codes (creator_id null), as on the iMaket Wix site
+  // sitewide codes (creator_id null), as on the myMaket Wix site
   { id: "pc1", creator_id: null, code: "TEES25", type: "percent", value: 25, min_order: 0, max_uses: null, used_count: 0, starts_at: null, ends_at: null, active: true },
   { id: "pc2", creator_id: null, code: "WELCOME10", type: "percent", value: 10, min_order: 0, max_uses: null, used_count: 0, starts_at: null, ends_at: null, active: true },
 ];
@@ -365,7 +365,7 @@ export const DEMO_NOTIFICATIONS: Notification[] = [
 export const DEMO_USERS: (AppUser & { orders: number })[] = [
   ...DEMO_CREATORS.map((cr, i) => ({ id: cr.user_id, email: `${cr.handle}@example.com`, full_name: cr.store_name, avatar_url: null, role: "creator" as const, country: cr.country, created_at: cr.created_at, orders: i })),
   ...BUYERS.map(([name, email], i) => ({ id: `cust-${i}`, email, full_name: name, avatar_url: null, role: "customer" as const, country: "ZM", created_at: daysAgo(10 + i * 13), orders: 1 + (i % 4) })),
-  { id: "admin-1", email: "ops@imaket.africa", full_name: "iMaket Ops", avatar_url: null, role: "admin", country: "ZM", created_at: daysAgo(500), orders: 0 },
+  { id: "admin-1", email: "ops@imaket.africa", full_name: "myMaket Ops", avatar_url: null, role: "admin", country: "ZM", created_at: daysAgo(500), orders: 0 },
 ];
 
 export const DEMO_PENDING_PRODUCTS: Product[] = [

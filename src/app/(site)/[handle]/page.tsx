@@ -132,7 +132,7 @@ export default async function StorefrontPage({ params }: { params: Params }) {
             )}
             <dl className="grid grid-cols-2 gap-3">
               <div className="bg-lime p-4"><dt className="text-sm">Products</dt><dd className="mt-1 font-display text-3xl">{items.length}</dd></div>
-              <div className="bg-lime p-4"><dt className="text-sm">On iMaket since</dt><dd className="mt-1 font-display text-3xl">{new Date(creator.created_at).getFullYear()}</dd></div>
+              <div className="bg-lime p-4"><dt className="text-sm">On myMaket since</dt><dd className="mt-1 font-display text-3xl">{new Date(creator.created_at).getFullYear()}</dd></div>
             </dl>
             <ButtonLink href="/register?role=creator" variant="secondary" className="w-full">Open your own store</ButtonLink>
           </aside>

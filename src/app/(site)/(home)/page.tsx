@@ -68,7 +68,7 @@ export default async function HomePage() {
         <h2 className="text-center text-[2rem] md:text-[clamp(1.6rem,2.05vw,2.3rem)]">New Drops</h2>
         {drops.length === 0 ? (
           <div className="mx-auto mt-10 max-w-md px-4 text-center">
-            <p className="text-base">New products from iMaket creators will appear here.</p>
+            <p className="text-base">New products from myMaket creators will appear here.</p>
             <ButtonLink href="/register?role=creator" className="mt-5">Open a store</ButtonLink>
           </div>
         ) : (
@@ -92,7 +92,7 @@ export default async function HomePage() {
         <Panel src={promoSrc(1)} product={promoSrc(1) ? undefined : pick(4)} className="aspect-[4/5] md:aspect-auto md:h-full" />
       </section>
 
-      {/* ─── Stores (the marketplace part of iMaket) ─────────────────── */}
+      {/* ─── Stores (the marketplace part of myMaket) ─────────────────── */}
       {creators.length > 0 && (
         <section className="bg-white py-12">
           <h2 className="text-center text-[2rem] md:text-[clamp(1.6rem,2.05vw,2.3rem)]">Shop the Stores</h2>
@@ -106,7 +106,7 @@ export default async function HomePage() {
             ))}
           </div>
           <div className="mt-10 flex justify-center">
-            <ButtonLink href="/register?role=creator" size="sm" variant="secondary" className="h-[30px] px-4 text-base">Sell on iMaket</ButtonLink>
+            <ButtonLink href="/register?role=creator" size="sm" variant="secondary" className="h-[30px] px-4 text-base">Sell on myMaket</ButtonLink>
           </div>
         </section>
       )}

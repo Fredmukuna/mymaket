@@ -21,7 +21,7 @@ export interface Member {
 export interface GroupPerson { user_id: string; full_name: string | null; avatar_url: string | null; role: "admin" | "member"; status: "active" | "pending"; joined_at: string }
 
 const DEMO_GROUP: Group = {
-  id: "demo-group", slug: "imaket-community", name: "iMaket Community",
+  id: "demo-group", slug: "imaket-community", name: "myMaket Community",
   description: "Say hello, share what you're making and swap tips with other buyers and creators.",
   cover_url: null, privacy: "public", created_by: null, member_count: 128, post_count: 2, created_at: new Date().toISOString(),
 };
@@ -64,7 +64,7 @@ export async function getPosts(opts: { groupId?: string; limit?: number } = {}):
   if (isDemoMode) {
     const now = Date.now();
     return [
-      { id: "dp1", group_id: DEMO_GROUP.id, author_id: "d1", body: "Welcome to the iMaket Community! Share your latest drop or ask other creators for tips.", comment_count: 1, created_at: new Date(now - 36e5).toISOString(), updated_at: "", author: { id: "d1", full_name: "iMaket Team", avatar_url: null }, group: DEMO_GROUP, comments: [{ id: "dc1", post_id: "dp1", author_id: "d2", body: "Excited to be here 👋", created_at: new Date(now - 18e5).toISOString(), author: { id: "d2", full_name: "Mutale Banda", avatar_url: null } }] },
+      { id: "dp1", group_id: DEMO_GROUP.id, author_id: "d1", body: "Welcome to the myMaket Community! Share your latest drop or ask other creators for tips.", comment_count: 1, created_at: new Date(now - 36e5).toISOString(), updated_at: "", author: { id: "d1", full_name: "myMaket Team", avatar_url: null }, group: DEMO_GROUP, comments: [{ id: "dc1", post_id: "dp1", author_id: "d2", body: "Excited to be here 👋", created_at: new Date(now - 18e5).toISOString(), author: { id: "d2", full_name: "Mutale Banda", avatar_url: null } }] },
       { id: "dp2", group_id: DEMO_GROUP.id, author_id: "d2", body: "Restocked the chitenge totes this morning. Lusaka pick-up available on Saturdays.", comment_count: 0, created_at: new Date(now - 864e5).toISOString(), updated_at: "", author: { id: "d2", full_name: "Mwila Threads", avatar_url: null }, group: DEMO_GROUP, comments: [] },
     ];
   }

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/env";
 
-/** Editable storefront copy (Admin → Settings → Storefront). Defaults mirror the iMaket Wix site. */
+/** Editable storefront copy (Admin → Settings → Storefront). Defaults mirror the myMaket Wix site. */
 export const siteContentSchema = z.object({
   hero_title: z.string().max(80),
   hero_text: z.string().max(240),

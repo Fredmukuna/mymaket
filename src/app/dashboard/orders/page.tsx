@@ -13,7 +13,7 @@ export default async function CustomerOrdersPage() {
   const orders = await getCustomerOrders(user.id);
   return (
     <>
-      <PageHeader title="Order history" description="Receipts for everything you've bought on iMaket." />
+      <PageHeader title="Order history" description="Receipts for everything you've bought on myMaket." />
       {orders.length === 0 ? <EmptyState icon={Receipt} title="No orders yet" body="Your receipts will appear here after your first purchase." /> : (
         <Table>
           <THead cols={["Order", "Items", "Date", "Status", { label: "Total", className: "text-right" }]} />

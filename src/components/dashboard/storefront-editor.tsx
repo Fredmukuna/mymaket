@@ -114,7 +114,7 @@ export function StorefrontEditor({ creator, products }: { creator: Creator; prod
 
         <section className="card p-6">
           <Switch label="Take part in sitewide sales" checked={s.join_sitewide_sales} onChange={(v) => up({ join_sitewide_sales: v })}
-            description="iMaket's sitewide codes (like TEES25 or the 10% newsletter welcome code) discount your products too. The discount comes off the sale price, so your earnings are lower on those orders. Turn off to exclude your store." />
+            description="myMaket's sitewide codes (like TEES25 or the 10% newsletter welcome code) discount your products too. The discount comes off the sale price, so your earnings are lower on those orders. Turn off to exclude your store." />
         </section>
         <Button type="submit" size="lg" loading={busy}>Save store</Button>
       </div>

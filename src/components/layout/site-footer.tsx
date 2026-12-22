@@ -50,7 +50,7 @@ export async function SiteFooter() {
               <li><Link href="/about" className={link}>About Us</Link></li>
               <li><NewsletterLink className={link}>Subscribe</NewsletterLink></li>
               <li><Link href="/faq" className={link}>FAQ</Link></li>
-              <li><Link href="/register?role=creator" className={link}>Sell on iMaket</Link></li>
+              <li><Link href="/register?role=creator" className={link}>Sell on myMaket</Link></li>
             </ul>
           </div>
           <Link href="/" aria-label="myMaket home" className="self-start sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
@@ -71,7 +71,7 @@ export async function SiteFooter() {
               {SHOP.map(([href, label]) => <li key={href}><Link href={href} className={link}>{label}</Link></li>)}
             </ul>
           </div>
-          <p className="max-w-[12rem]">© 2026 by iMaket. Powered and secured by <span className="underline underline-offset-2">HCA.</span></p>
+          <p className="max-w-[12rem]">© 2026 by myMaket. Powered and secured by <span className="underline underline-offset-2">HCA.</span></p>
         </div>
       </div>
     </footer>

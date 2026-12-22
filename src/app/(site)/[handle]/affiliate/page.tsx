@@ -14,7 +14,7 @@ export default async function AffiliateJoinPage({ params }: { params: Promise<{ 
     <div className="container max-w-xl py-20">
       <h1 className="text-4xl font-bold">Promote {creator.store_name} and earn</h1>
       <p className="mt-4 text-lg text-muted">
-        Get a personal link. When someone buys within 30 days of clicking it, you earn a commission on that sale, paid out alongside your iMaket balance.
+        Get a personal link. When someone buys within 30 days of clicking it, you earn a commission on that sale, paid out alongside your myMaket balance.
       </p>
       <div className="mt-8"><JoinAffiliate creatorId={creator.id} handle={creator.handle} signedIn={!!session} /></div>
     </div>

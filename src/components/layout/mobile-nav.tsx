@@ -13,7 +13,7 @@ const ITEMS: [string, string][] = [
   ["/marketplace?new=1", "New"],
   ["/groups", "Groups"],
   ["/members", "Members"],
-  ["/register?role=creator", "Sell on iMaket"],
+  ["/register?role=creator", "Sell on myMaket"],
 ];
 
 /** Full-screen lime menu, as on the Wix mobile site. */

@@ -5,7 +5,7 @@ import { CreateGroupButton, JoinButton, PostCard, PostComposer } from "@/compone
 import { getSession } from "@/lib/auth";
 import { getGroups, getMyMemberships, getPosts } from "@/lib/data/community";
 
-export const metadata: Metadata = { title: "Groups", description: "Groups and posts from the iMaket community." };
+export const metadata: Metadata = { title: "Groups", description: "Groups and posts from the myMaket community." };
 
 type SP = Promise<{ q?: string }>;
 

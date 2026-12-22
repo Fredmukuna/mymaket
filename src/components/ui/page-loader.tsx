@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 
-/** The iMaket loading animation (Uiverse.io, choudhary-usman). */
+/** The myMaket loading animation (Uiverse.io, choudhary-usman). */
 export function Loader({ className }: { className?: string }) {
   return <div className={`loader ${className ?? ""}`} role="status" aria-label="Loading" />;
 }

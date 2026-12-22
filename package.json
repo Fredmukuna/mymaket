@@ -2,7 +2,7 @@
   "name": "imaket",
   "version": "1.0.0",
   "private": true,
-  "description": "iMaket — a modern African creator marketplace (digital products, courses, services, tickets & physical goods).",
+  "description": "myMaket — a modern African creator marketplace (digital products, courses, services, tickets & physical goods).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

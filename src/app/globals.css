@@ -4,7 +4,7 @@
 
 @layer base {
   :root, .dark {
-    /* iMaket mint & teal palette */
+    /* myMaket mint & teal palette */
     --bg: 255 255 255;
     --surface: 255 255 255;
     --surface-2: 230 230 230;      /* #E6E6E6 panels behind photos */

@@ -123,7 +123,7 @@ export function SitewideCodes({ codes }: { codes: SitewideCode[] }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-base">Sitewide codes work in every store that takes part in sitewide sales (stores can opt out in their storefront settings). The discount comes off the sale price before iMaket&apos;s fee.</p>
+      <p className="text-base">Sitewide codes work in every store that takes part in sitewide sales (stores can opt out in their storefront settings). The discount comes off the sale price before myMaket&apos;s fee.</p>
       {codes.length > 0 && (
         <ul className="divide-y divide-black/15 border border-black/20">
           {codes.map((c) => (

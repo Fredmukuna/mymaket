@@ -55,7 +55,7 @@ export const flutterwaveProvider: PaymentProvider = {
       payment_options: FLW_OPTIONS[i.currency] ?? "card",
       customer: { email: i.customer.email, name: i.customer.name ?? undefined, phonenumber: i.momo?.phone ?? i.customer.phone ?? undefined },
       meta: { order_id: i.orderId, order_number: i.orderNumber },
-      customizations: { title: process.env.NEXT_PUBLIC_APP_NAME ?? "iMaket", description: i.description.slice(0, 100) },
+      customizations: { title: process.env.NEXT_PUBLIC_APP_NAME ?? "myMaket", description: i.description.slice(0, 100) },
     });
     return { reference: txRef, redirectUrl: res.data.link, raw: res };
   },

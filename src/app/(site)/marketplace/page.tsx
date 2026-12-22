@@ -21,7 +21,7 @@ function collectionTitle(sp: Record<string, string | undefined>, catName?: strin
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const sp = await searchParams;
-  return { title: collectionTitle(sp), description: "Clothing, prints, downloads, courses and tickets from iMaket creators." };
+  return { title: collectionTitle(sp), description: "Clothing, prints, downloads, courses and tickets from myMaket creators." };
 }
 
 export default async function MarketplacePage({ searchParams }: { searchParams: SP }) {

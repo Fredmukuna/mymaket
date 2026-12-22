@@ -15,5 +15,5 @@ export async function GET() {
   const rows = isDemoMode ? [] : ((await getAdminSupabase().from("imaket_newsletter_subscribers")
     .select("email, consent, source, created_at, unsubscribed_at").order("created_at", { ascending: false }).limit(50000)).data ?? []);
   const csv = ["email,consent,source,subscribed_at,unsubscribed_at", ...rows.map((r) => [r.email, r.consent, r.source, r.created_at, r.unsubscribed_at].map(csvCell).join(","))].join("\n");
-  return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="imaket-newsletter-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+  return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="mymaket-newsletter-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
 }
