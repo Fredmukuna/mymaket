@@ -3,6 +3,8 @@ import { LogoMark } from "./logo";
 import { NewsletterLink } from "@/components/marketing/newsletter";
 import { getSiteFlags } from "@/lib/site-flags";
 import { getSiteContent } from "@/lib/site-content";
+import QRCode from "qrcode";
+import { env } from "@/lib/env";
 
 const POLICIES: [string, string][] = [
   ["/policies/refund", "Refund Policy"],
@@ -25,6 +27,7 @@ const link = "hover:underline hover:underline-offset-4";
 export async function SiteFooter() {
   const [c, flags] = await Promise.all([getSiteContent(), getSiteFlags()]);
   const shop = SHOP.filter(([href]) => (href !== "/groups" || flags.groups_enabled) && (href !== "/members" || flags.members_enabled));
+  const qr = await QRCode.toString(`${env.appUrl.replace(/\/$/, "")}/app?source=qr`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#00000000" } });
   const socials = ([["Facebook", c.facebook], ["Tiktok", c.tiktok], ["Instagram", c.instagram]] as const).filter(([, url]) => url);
 
   return (
@@ -53,6 +56,7 @@ export async function SiteFooter() {
               <li><NewsletterLink className={link}>Subscribe</NewsletterLink></li>
               <li><Link href="/faq" className={link}>FAQ</Link></li>
               <li><Link href="/register?role=creator" className={link}>Sell on myMaket</Link></li>
+              <li><Link href="/app" className={link}>Get the app</Link></li>
             </ul>
           </div>
           <Link href="/" aria-label="myMaket home" className="self-start sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
@@ -73,6 +77,10 @@ export async function SiteFooter() {
               {shop.map(([href, label]) => <li key={href}><Link href={href} className={link}>{label}</Link></li>)}
             </ul>
           </div>
+          <Link href="/app" className="group flex items-center gap-3 self-start" aria-label="Get the myMaket app">
+            <span className="block h-[84px] w-[84px] [&>svg]:h-full [&>svg]:w-full" aria-hidden dangerouslySetInnerHTML={{ __html: qr }} />
+            <span className="text-base leading-tight"><span className="block font-semibold">Get the app</span><span className="block text-sm group-hover:underline">Scan to install</span></span>
+          </Link>
           <p className="max-w-[12rem]">© 2026 by myMaket. Powered and secured by <span className="underline underline-offset-2">HCA.</span></p>
         </div>
       </div>

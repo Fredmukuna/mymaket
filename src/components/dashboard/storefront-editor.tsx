@@ -87,7 +87,7 @@ export function StorefrontEditor({ creator, products }: { creator: Creator; prod
             <Input label="TikTok username" name="tiktok" value={s.socials.tiktok} onChange={social("tiktok")} />
             <Input label="X username" name="x" value={s.socials.x} onChange={social("x")} />
             <Input label="YouTube handle" name="youtube" value={s.socials.youtube} onChange={social("youtube")} />
-            <Input label="WhatsApp number" name="whatsapp" type="tel" value={s.socials.whatsapp} onChange={social("whatsapp")} placeholder="+260 97…" />
+            <Input label="WhatsApp number (customers order here)" name="whatsapp" type="tel" value={s.socials.whatsapp} onChange={social("whatsapp")} placeholder="+260 97…" hint="Include your country code, e.g. +260 97 123 4567" />
             <Input label="Website" name="website" type="url" value={s.socials.website} onChange={social("website")} placeholder="https://" />
           </div>
         </section>

@@ -27,7 +27,7 @@ export function CartButton() {
   );
 }
 
-export function CartDrawer() {
+export function CartDrawer({ whatsapp = false }: { whatsapp?: boolean }) {
   const { items, open, setOpen, remove, setQty } = useCart();
   const s = cartSummary(items);
   const mixed = s.currencies.length > 1;
@@ -93,10 +93,10 @@ export function CartDrawer() {
                     <>
                                             {s.shipping > 0 && <div className="flex justify-between text-sm text-muted"><span>Delivery</span><span>{formatMoney(s.shipping, s.currencies[0])}</span></div>}
                       <div className="flex justify-between text-xl"><span>Subtotal</span><span>{formatMoney(s.total, s.currencies[0])}</span></div>
-                      <p className="text-sm text-muted">Taxes and discount codes are applied at checkout.</p>
+                      <p className="text-sm text-muted">{whatsapp ? "You send your order to each store on WhatsApp and pay them directly." : "Taxes and discount codes are applied at checkout."}</p>
                     </>
                   )}
-                  <ButtonLink href="/checkout" size="lg" className="w-full" onClick={() => setOpen(false)}>Checkout</ButtonLink>
+                  <ButtonLink href="/checkout" size="lg" className="w-full" onClick={() => setOpen(false)}>{whatsapp ? "Order on WhatsApp" : "Checkout"}</ButtonLink>
                   <button onClick={() => setOpen(false)} className="w-full text-center text-sm underline underline-offset-4">Continue Browsing</button>
                 </footer>
               </>

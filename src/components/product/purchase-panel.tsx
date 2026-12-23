@@ -9,9 +9,15 @@ import { WishlistButton } from "./wishlist-button";
 import { useCart } from "@/store/cart";
 import { formatMoney } from "@/lib/utils";
 import type { Product } from "@/lib/types";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { orderMessage, waLink } from "@/lib/whatsapp";
 
 /** Price, quantity, green "Add to Cart" and outlined "Buy Now" (Wix product page). */
-export function PurchasePanel({ product: p }: { product: Product }) {
+export function PurchasePanel({ product: p, whatsapp }: {
+  product: Product;
+  /** WhatsApp ordering on: the store's name and number (null if the store hasn't added one). */
+  whatsapp?: { store: string; number: string | null; url: string };
+}) {
   const router = useRouter();
   const add = useCart((s) => s.add);
   const setOpen = useCart((s) => s.setOpen);
@@ -33,6 +39,19 @@ export function PurchasePanel({ product: p }: { product: Product }) {
       startNavigation();
       router.push("/checkout");
     }
+  }
+
+  function orderOnWhatsApp() {
+    if (pwywError) return toast.error(pwywError);
+    if (!whatsapp?.number) return;
+    const unit = p.pay_what_you_want ? customNum : p.price;
+    const text = orderMessage({
+      store: whatsapp.store,
+      lines: [{ title: p.title, quantity: qty, price: formatMoney(unit * qty, p.currency), url: whatsapp.url }],
+      total: formatMoney(unit * qty + (p.requires_shipping ? p.shipping_fee ?? 0 : 0), p.currency) + (p.requires_shipping && p.shipping_fee ? " incl. delivery" : ""),
+    });
+    fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: "checkout_start", productId: p.id, creatorId: p.creator_id }) }).catch(() => {});
+    window.open(waLink(whatsapp.number, text), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -70,13 +89,27 @@ export function PurchasePanel({ product: p }: { product: Product }) {
           {soldOut ? "Out of Stock" : "Add to Cart"}
         </button>
         <div className="flex gap-3">
-          <button disabled={soldOut} onClick={() => addToCart(true)}
-            className="h-[42px] flex-1 rounded-[20px] border border-black text-base hover:bg-black hover:text-white disabled:opacity-50">
-            {p.type === "ticket" ? "Get Tickets" : "Buy Now"}
-          </button>
+          {whatsapp ? (
+            <button disabled={soldOut || !whatsapp.number} onClick={orderOnWhatsApp}
+              className="inline-flex h-[42px] flex-1 items-center justify-center gap-2 rounded-[20px] bg-[#25D366] text-base font-semibold text-black hover:bg-[#1EBE5A] disabled:opacity-50">
+              <WhatsAppIcon className="h-5 w-5" /> Order on WhatsApp
+            </button>
+          ) : (
+            <button disabled={soldOut} onClick={() => addToCart(true)}
+              className="h-[42px] flex-1 rounded-[20px] border border-black text-base hover:bg-black hover:text-white disabled:opacity-50">
+              {p.type === "ticket" ? "Get Tickets" : "Buy Now"}
+            </button>
+          )}
           <WishlistButton productId={p.id} className="h-[42px] w-[42px] rounded-full border border-black" />
         </div>
       </div>
+      {whatsapp && (
+        <p className="mt-3 text-sm text-muted">
+          {whatsapp.number
+            ? <>Opens WhatsApp with your order to <b className="text-black">{whatsapp.store}</b>. You agree payment and delivery with them directly.</>
+            : <><b className="text-black">{whatsapp.store}</b> hasn&apos;t added a WhatsApp number yet, so they can&apos;t take orders right now.</>}
+        </p>
+      )}
     </div>
   );
 }

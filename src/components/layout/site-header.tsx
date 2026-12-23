@@ -53,7 +53,7 @@ export async function SiteHeader() {
           </div>
         </div>
       </header>
-      <CartDrawer />
+      <CartDrawer whatsapp={flags.whatsapp_ordering} />
     </>
   );
 }

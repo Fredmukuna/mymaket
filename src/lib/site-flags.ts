@@ -13,6 +13,8 @@ export interface SiteFlags {
   affiliates_enabled: boolean;
   newsletter_popup_enabled: boolean;
   reviews_enabled: boolean;
+  /** Customers send their order to the store on WhatsApp instead of paying online. */
+  whatsapp_ordering: boolean;
   announcement: { enabled: boolean; text: string };
   maintenance_mode: boolean;
   maintenance_message: string;
@@ -27,6 +29,7 @@ export const DEFAULT_FLAGS: SiteFlags = {
   affiliates_enabled: true,
   newsletter_popup_enabled: true,
   reviews_enabled: true,
+  whatsapp_ordering: true,
   announcement: { enabled: false, text: "" },
   maintenance_mode: false,
   maintenance_message: "We're making myMaket better. Back in a few minutes!",

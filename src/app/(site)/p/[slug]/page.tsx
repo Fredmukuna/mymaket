@@ -10,7 +10,7 @@ import { ReviewForm } from "@/components/product/review-form";
 import { ProductCard } from "@/components/product/product-card";
 import { AnalyticsBeacon } from "@/components/analytics-beacon";
 import { Avatar } from "@/components/ui/primitives";
-import { getProductBySlug, getProductReviews, getRelatedProducts } from "@/lib/data/catalog";
+import { getProductBySlug, getProductReviews, getRelatedProducts, getStoreContact } from "@/lib/data/catalog";
 import { absoluteUrl, formatDate, formatMoney, PRODUCT_TYPE_LABEL, timeAgo } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import { getSiteFlags } from "@/lib/site-flags";
@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-function deliveryFacts(p: Product) {
+function deliveryFacts(p: Product, whatsapp = false) {
   const f: { icon: React.ElementType; text: string }[] = [];
   switch (p.type) {
     case "digital":
-      f.push({ icon: Download, text: "Instant download after payment" });
+      f.push({ icon: Download, text: whatsapp ? "The store sends you the file once you've paid" : "Instant download after payment" });
       f.push({ icon: RefreshCw, text: p.download_limit ? `Download up to ${p.download_limit} times` : "Unlimited downloads" });
       break;
     case "course":
@@ -52,7 +52,7 @@ function deliveryFacts(p: Product) {
       if (p.inventory_qty != null) f.push({ icon: Users, text: p.inventory_qty > 0 ? `${p.inventory_qty} in stock` : "Sold out" });
       break;
   }
-  f.push({ icon: ShieldCheck, text: "Secure checkout with mobile money or card" });
+  f.push({ icon: ShieldCheck, text: whatsapp ? "Order on WhatsApp and pay the store directly" : "Secure checkout with mobile money or card" });
   return f;
 }
 
@@ -60,7 +60,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p || p.status !== "published") notFound();
-  const [reviews, related, flags] = await Promise.all([getProductReviews(p.id), getRelatedProducts(p), getSiteFlags()]);
+  const [reviews, related, flags, store] = await Promise.all([getProductReviews(p.id), getRelatedProducts(p), getSiteFlags(), getStoreContact(p.creator_id)]);
   const dist = [5, 4, 3, 2, 1].map((n) => ({ n, c: reviews.filter((r) => r.rating === n).length }));
 
   const jsonLd = {
@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </a>
           )}
 
-          <div className="mt-3"><PurchasePanel product={p} /></div>
+          <div className="mt-3"><PurchasePanel product={p} whatsapp={flags.whatsapp_ordering ? { store: store?.name ?? p.creator?.store_name ?? "the store", number: store?.whatsapp ?? null, url: absoluteUrl(`/p/${p.slug}`) } : undefined} /></div>
 
           {p.summary && <p className="mt-7 text-base leading-[1.4]">{p.summary}</p>}
 
@@ -114,7 +114,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <InfoSection title="Product Info" defaultOpen>
               <ul className="space-y-1.5">
                 <li>{PRODUCT_TYPE_LABEL[p.type]}{p.audience ? ` · ${p.audience === "unisex" ? "Unisex" : p.audience === "men" ? "Men" : "Women"}` : ""}</li>
-                {deliveryFacts(p).map(({ icon: I, text }) => (
+                {deliveryFacts(p, flags.whatsapp_ordering).map(({ icon: I, text }) => (
                   <li key={text} className="flex items-center gap-2"><I className="h-4 w-4 shrink-0" aria-hidden /> {text}</li>
                 ))}
               </ul>

@@ -20,6 +20,7 @@ const schema = z.object({
   affiliates_enabled: z.boolean().optional(),
   newsletter_popup_enabled: z.boolean().optional(),
   reviews_enabled: z.boolean().optional(),
+  whatsapp_ordering: z.boolean().optional(),
   announcement: z.object({ enabled: z.boolean(), text: z.string().trim().max(160) }).optional(),
   maintenance_message: z.string().trim().max(200).optional(),
 });

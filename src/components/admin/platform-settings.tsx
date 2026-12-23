@@ -15,6 +15,7 @@ const PROVIDERS = [
 ] as const;
 
 const FEATURES = [
+  ["whatsapp_ordering", "Order on WhatsApp", "Customers send their order straight to the store on WhatsApp and pay the seller directly. Turn off once online payments are connected."],
   ["signups_enabled", "New sign-ups", "Let new people create accounts."],
   ["new_stores_enabled", "New stores", "Let people open their own store. Turn off to pause new sellers."],
   ["approve_new_stores", "Approve stores before they go live", "New stores wait for you in New accounts → Store requests."],
@@ -27,7 +28,7 @@ const FEATURES = [
 type FeatureKey = (typeof FEATURES)[number][0];
 
 const ON_BY_DEFAULT: Record<FeatureKey, boolean> = {
-  signups_enabled: true, new_stores_enabled: true, approve_new_stores: false, groups_enabled: true,
+  whatsapp_ordering: true, signups_enabled: true, new_stores_enabled: true, approve_new_stores: false, groups_enabled: true,
   members_enabled: true, affiliates_enabled: true, newsletter_popup_enabled: true, reviews_enabled: true,
 };
 

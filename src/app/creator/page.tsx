@@ -10,10 +10,14 @@ import { requireCreator } from "@/lib/auth";
 import { getCategories } from "@/lib/data/catalog";
 import { getCreatorOrders, getCreatorStats } from "@/lib/data/dashboard";
 import { formatMoney, percentChange, timeAgo } from "@/lib/utils";
+import { getSiteFlags } from "@/lib/site-flags";
+import { normalizeWhatsApp } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
 
 export default async function CreatorOverview() {
   const { creator, user } = await requireCreator();
-  const [stats, orders, categories] = await Promise.all([getCreatorStats(creator.id), getCreatorOrders(creator.id, 6), getCategories()]);
+  const [stats, orders, categories, flags] = await Promise.all([getCreatorStats(creator.id), getCreatorOrders(creator.id, 6), getCategories(), getSiteFlags()]);
+  const noWhatsApp = flags.whatsapp_ordering && !normalizeWhatsApp(creator.socials?.whatsapp, creator.country);
   const cur = creator.currency;
   const first = (user.full_name ?? "").split(" ")[0];
 
@@ -24,6 +28,17 @@ export default async function CreatorOverview() {
         description="Here's how your store did over the last 30 days."
         actions={<><ShareStoreButton handle={creator.handle} /><NewProductButton categories={categories} currency={cur} /></>}
       />
+
+      {noWhatsApp && (
+        <div className="mb-6 flex flex-wrap items-center gap-4 border-2 border-black bg-[#25D366]/15 p-4 sm:p-5">
+          <WhatsAppIcon className="h-8 w-8 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">Add your WhatsApp number to start getting orders</p>
+            <p className="text-sm">Customers order by sending you a WhatsApp message. Without a number, your products can&apos;t be ordered.</p>
+          </div>
+          <ButtonLink href="/creator/storefront">Add WhatsApp number</ButtonLink>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard emphasis label="Available to withdraw" value={formatMoney(stats.balance.available, cur)} hint={`${formatMoney(stats.balance.pending, cur)} clearing`} />

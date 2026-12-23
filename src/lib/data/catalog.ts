@@ -4,6 +4,7 @@ import { PUBLIC_CREATOR_COLUMNS, PUBLIC_PRODUCT_COLUMNS } from "@/lib/data/colum
 import { isDemoMode } from "@/lib/env";
 import { DEMO_CATEGORIES, DEMO_CREATORS, DEMO_PRODUCTS, demoReviews } from "@/lib/demo-data";
 import type { Category, Creator, Product, ProductFilters, Review } from "@/lib/types";
+import { normalizeWhatsApp } from "@/lib/whatsapp";
 
 const PRODUCT_SELECT =
   `${PUBLIC_PRODUCT_COLUMNS}, creator:imaket_creators!inner(id, handle, store_name, avatar_url, verified, status), category:imaket_categories(id, slug, name)`;
@@ -128,4 +129,14 @@ export async function getRelatedProducts(p: Product, limit = 4): Promise<Product
   if (pool.length >= limit) return pool.slice(0, limit);
   const more = await getProducts({ pageSize: limit * 2 });
   return [...pool, ...more.items.filter((x) => x.id !== p.id && !pool.some((y) => y.id === x.id))].slice(0, limit);
+}
+
+/** A store's name and WhatsApp number for "Order on WhatsApp" (already public on the store page). */
+export async function getStoreContact(creatorId: string): Promise<{ name: string; whatsapp: string | null } | null> {
+  const c = isDemoMode
+    ? DEMO_CREATORS.find((x) => x.id === creatorId)
+    : (await (await getServerSupabase())!.from("imaket_creators").select("store_name, country, socials").eq("id", creatorId).maybeSingle()).data;
+  if (!c) return null;
+  const socials = (c.socials ?? {}) as { whatsapp?: string };
+  return { name: c.store_name, whatsapp: normalizeWhatsApp(socials.whatsapp, c.country) };
 }
