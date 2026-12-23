@@ -6,7 +6,7 @@ const tones = {
   neutral: "bg-surface-2 text-fg/80",
   brand: "bg-lime text-black",
   success: "bg-[rgb(var(--success)/0.12)] text-success",
-  warning: "bg-[rgb(var(--warning)/0.14)] text-warning",
+  warning: "bg-[#FEF3C7] text-[#78350F]",
   danger: "bg-[rgb(var(--danger)/0.12)] text-danger",
   accent: "bg-lime text-black",
 } as const;
@@ -126,7 +126,7 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: React.El
   return (
     <div className="flex flex-col items-center justify-center border border-fg/20 px-6 py-14 text-center">
       <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-lime text-black"><Icon className="h-6 w-6" /></span>
-      <h3 className="font-display text-xl">{title}</h3>
+      <h2 className="font-display text-xl">{title}</h2>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

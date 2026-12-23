@@ -47,7 +47,7 @@ export default async function AdminVisitorsPage({ searchParams }: { searchParams
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.7fr_1fr]">
         <Panel title={v.bucket === "hour" ? "Visitors per hour" : v.bucket === "month" ? "Visitors per month" : "Visitors per day"}
-          action={<span className="flex gap-3 text-xs"><span className="text-brand">■ Visitors</span><span className="text-accent">■ New accounts</span></span>}>
+          action={<span className="flex gap-3 text-xs"><span><span className="text-brand" aria-hidden>■</span> Visitors</span><span><span className="text-accent" aria-hidden>■</span> New accounts</span></span>}>
           <VisitorsChart data={v.series} bucket={v.bucket} second="signups" secondName="New accounts" />
         </Panel>
         <Panel title="Where they came from"><Bars rows={v.sources} /></Panel>

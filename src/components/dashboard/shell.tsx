@@ -70,9 +70,13 @@ const AREA_SWITCH: Record<Area, { href: string; label: string; icon: React.Eleme
   admin: { href: "/admin", label: "Admin", icon: ShieldCheck },
 };
 
+/** Pages that only make sense with online payments; hidden while "Order on WhatsApp" is on. */
+const PAYMENT_ONLY = new Set(["/creator/orders", "/creator/customers", "/creator/coupons", "/creator/affiliates", "/creator/payouts", "/dashboard/downloads", "/dashboard/orders"]);
+
 export function DashboardShell({
-  area, user, storeHandle, notifications, areas, children,
+  area, user, storeHandle, notifications, areas, children, whatsapp = false,
 }: {
+  whatsapp?: boolean;
   area: Area;
   user: { id: string; name: string; email: string; avatar: string | null };
   storeHandle?: string;
@@ -97,7 +101,7 @@ export function DashboardShell({
         </Link>
       )}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Dashboard">
-        {NAV[area].map((g, gi) => (
+        {NAV[area].map((g) => ({ ...g, items: whatsapp ? g.items.filter((i) => !PAYMENT_ONLY.has(i.href)) : g.items })).filter((g) => g.items.length).map((g, gi) => (
           <div key={gi}>
             {g.group && <p className="mb-1 px-3 text-xs uppercase tracking-wide">{g.group}</p>}
             <ul className="space-y-0.5">

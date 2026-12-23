@@ -35,7 +35,8 @@
   h1, h2, h3, h4, h5, h6 { @apply font-display; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
   h1, h2, .font-display { letter-spacing: -0.03em; line-height: 1.1; }
   .font-display { font-weight: 600; }
-  :focus-visible { @apply outline-none ring-2 ring-fg ring-offset-2 ring-offset-bg; }
+  /* Thick, high-contrast keyboard focus that reads on white, mint and black alike. */
+  :focus-visible { outline: 3px solid #000; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; border-radius: 6px; }
   ::selection { background: rgb(var(--lime)); color: #000; }
 
   @media (prefers-reduced-motion: reduce) {

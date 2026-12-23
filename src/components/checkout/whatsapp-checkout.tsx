@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ShoppingBag, Trash2 } from "lucide-react";
+import { Check, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, lineUnit, type CartItem } from "@/store/cart";
 import { ProductCover } from "@/components/product/product-cover";
@@ -96,6 +96,10 @@ export function WhatsAppCheckout({ prefill, origin }: { prefill?: { name: string
           <li><b>2.</b> WhatsApp opens with your order written. Press send.</li>
           <li><b>3.</b> The store replies to confirm, and you agree payment and delivery with them.</li>
         </ol>
+        <p className="mt-5 flex gap-2 border-l-4 border-brand bg-brand-soft/60 px-3 py-2.5 text-sm">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+          <span><b>Stay safe:</b> only pay once the seller has confirmed your order. myMaket never asks you for money or your PIN, and never messages you first about payment.</span>
+        </p>
       </section>
 
       <div className="space-y-5">

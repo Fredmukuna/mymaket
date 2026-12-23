@@ -42,7 +42,7 @@ export default async function AdminOverview() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title="Gross sales and fees" action={<span className="flex gap-3 text-xs"><span className="text-brand">■ Sales</span><span className="text-accent">■ Fees</span></span>}>
+        <Panel title="Gross sales and fees" action={<span className="flex gap-3 text-xs"><span><span className="text-brand" aria-hidden>■</span> Sales</span><span><span className="text-accent" aria-hidden>■</span> Fees</span></span>}>
           <RevenueChart data={s.series as unknown as Record<string, number | string>[]} currency={cur} dataKey="gmv" secondKey="fees" height={340} />
         </Panel>
         <Panel title="Live activity" action={<span className="inline-flex items-center gap-1.5 text-sm text-brand"><span className="h-2 w-2 animate-pulse rounded-full bg-success" />Latest</span>}>

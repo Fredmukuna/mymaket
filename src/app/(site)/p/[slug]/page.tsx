@@ -32,7 +32,7 @@ function deliveryFacts(p: Product, whatsapp = false) {
   switch (p.type) {
     case "digital":
       f.push({ icon: Download, text: whatsapp ? "The store sends you the file once you've paid" : "Instant download after payment" });
-      f.push({ icon: RefreshCw, text: p.download_limit ? `Download up to ${p.download_limit} times` : "Unlimited downloads" });
+      if (!whatsapp) f.push({ icon: RefreshCw, text: p.download_limit ? `Download up to ${p.download_limit} times` : "Unlimited downloads" });
       break;
     case "course":
       f.push({ icon: PlayCircle, text: `${p.modules?.reduce((s, m) => s + m.lessons.length, 0) ?? "Self-paced"} lessons, watch on any device` });
@@ -198,7 +198,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                     <div>
                       <p className="text-sm font-medium">{r.author?.full_name ?? "Verified buyer"}</p>
                       <p className="flex items-center gap-1 text-xs text-muted">
-                        <span className="flex" aria-label={`${r.rating} out of 5`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-3 w-3 ${r.rating >= n ? "fill-black text-black" : "text-fg/20"}`} />)}</span>
+                        <span className="flex" role="img" aria-label={`${r.rating} out of 5 stars`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-3 w-3 ${r.rating >= n ? "fill-black text-black" : "text-fg/20"}`} />)}</span>
                         {timeAgo(r.created_at)}
                       </p>
                     </div>

@@ -284,3 +284,52 @@ export async function getPlatformSettings(): Promise<Record<string, unknown>> {
   const { data } = await supabase.from("imaket_platform_settings").select("key, value");
   return { ...defaults, ...Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) };
 }
+
+/* ───────── WhatsApp ordering: what a store can measure without online payments ───────── */
+
+export interface WhatsAppStats {
+  starts30: number; startsPrev30: number; views30: number; viewsPrev30: number; liveProducts: number;
+  series: { t: string; views: number; starts: number }[];
+  topProducts: { label: string; value: number }[];
+}
+
+export async function getCreatorWhatsAppStats(creatorId: string): Promise<WhatsAppStats> {
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 29);
+  const prev = new Date(start.getTime() - 30 * 86400000);
+  const blank = () => Array.from({ length: 30 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return { t: d.toISOString(), views: 0, starts: 0 }; });
+
+  if (isDemoMode) {
+    const series = blank().map((s, i) => ({ ...s, views: Math.round(80 + i * 3 + 30 * Math.sin(i / 2)), starts: Math.round(4 + i * 0.25 + 2 * Math.sin(i / 1.7)) }));
+    return {
+      starts30: series.reduce((a, s) => a + s.starts, 0), startsPrev30: 118, views30: series.reduce((a, s) => a + s.views, 0), viewsPrev30: 2600, liveProducts: 6, series,
+      topProducts: [{ label: "The Lusaka Budget Planner", value: 64 }, { label: "Chitenge Weekender Tote", value: 41 }, { label: "Kitenge Shirt", value: 22 }, { label: "Shea Body Butter", value: 9 }],
+    };
+  }
+  const supabase = (await getServerSupabase())!;
+  const [{ data: events }, { count: prevStarts }, { count: prevViews }, { count: live }] = await Promise.all([
+    supabase.from("imaket_analytics_events").select("event, product_id, created_at").eq("creator_id", creatorId)
+      .in("event", ["checkout_start", "product_view", "store_view"]).gte("created_at", start.toISOString()).limit(20000),
+    supabase.from("imaket_analytics_events").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).eq("event", "checkout_start").gte("created_at", prev.toISOString()).lt("created_at", start.toISOString()),
+    supabase.from("imaket_analytics_events").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).in("event", ["product_view", "store_view"]).gte("created_at", prev.toISOString()).lt("created_at", start.toISOString()),
+    supabase.from("imaket_products").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).eq("status", "published"),
+  ]);
+  const series = blank();
+  const idx = new Map(series.map((s, i) => [day(new Date(s.t)), i]));
+  const perProduct = new Map<string, number>();
+  let starts = 0, views = 0;
+  for (const e of (events ?? []) as { event: string; product_id: string | null; created_at: string }[]) {
+    const i = idx.get(day(new Date(e.created_at)));
+    if (e.event === "checkout_start") {
+      starts++; if (i !== undefined) series[i].starts++;
+      if (e.product_id) perProduct.set(e.product_id, (perProduct.get(e.product_id) ?? 0) + 1);
+    } else { views++; if (i !== undefined) series[i].views++; }
+  }
+  const ids = [...perProduct.keys()];
+  const { data: titles } = ids.length ? await supabase.from("imaket_products").select("id, title").in("id", ids) : { data: [] };
+  const titleBy = new Map((titles ?? []).map((t) => [t.id as string, t.title as string]));
+  return {
+    starts30: starts, startsPrev30: prevStarts ?? 0, views30: views, viewsPrev30: prevViews ?? 0, liveProducts: live ?? 0, series,
+    topProducts: [...perProduct].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({ label: titleBy.get(id) ?? "Removed product", value: n })),
+  };
+}

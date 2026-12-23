@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <DemoBanner />
       {flags.maintenance_mode && (
-        <div className="bg-[#FDE68A] px-3 py-2 text-center text-sm font-semibold text-black">Maintenance mode is on. Only admins can see the site right now.</div>
+        <div role="region" aria-label="Maintenance notice" className="bg-[#FDE68A] px-3 py-2 text-center text-sm font-semibold text-black">Maintenance mode is on. Only admins can see the site right now.</div>
       )}
       {flags.announcement.enabled && flags.announcement.text && (
         <div className="bg-black px-3 py-2 text-center text-sm text-lime" role="region" aria-label="Announcement">{flags.announcement.text}</div>

@@ -5,7 +5,7 @@ import { getAdminSupabase } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/env";
 
 const schema = z.object({
-  event: z.enum(["store_view", "product_view", "add_to_cart"]),
+  event: z.enum(["store_view", "product_view", "add_to_cart", "checkout_start"]),
   creatorId: z.string().uuid(),
   productId: z.string().uuid().optional(),
   referrer: z.string().max(500).nullish(),

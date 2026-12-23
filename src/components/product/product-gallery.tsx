@@ -17,7 +17,7 @@ export function ProductGallery({ id, title, type, creator, images }: { id: strin
         <ul className="hidden w-[45px] shrink-0 flex-col gap-1.5 sm:flex">
           {images.map((src, n) => (
             <li key={src}>
-              <button onClick={() => setI(n)} aria-label={`Show image ${n + 1}`} aria-current={n === i}
+              <button onClick={() => setI(n)} aria-label={`Show photo ${n + 1} of ${images.length}: ${title}`} aria-current={n === i}
                 className={cn("block h-[45px] w-[45px] overflow-hidden border", n === i ? "border-black" : "border-transparent opacity-80 hover:opacity-100")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" className="h-full w-full object-cover" />
@@ -29,14 +29,14 @@ export function ProductGallery({ id, title, type, creator, images }: { id: strin
       <div className="relative flex-1">
         <ProductCover id={id} title={title} type={type} creator={creator} coverUrl={current} size="lg" className="aspect-square w-full bg-surface-2" />
         {current && (
-          <button onClick={() => setZoom(true)} className="absolute bottom-4 right-4 grid h-[30px] w-[30px] place-items-center rounded-full bg-white" aria-label="Enlarge">
+          <button onClick={() => setZoom(true)} className="absolute bottom-4 right-4 grid h-[30px] w-[30px] place-items-center rounded-full bg-white" aria-label={`Enlarge photo of ${title}`}>
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
         )}
         {images.length > 1 && (
           <div className="mt-2 flex gap-1.5 sm:hidden">
             {images.map((src, n) => (
-              <button key={src} onClick={() => setI(n)} className={cn("h-2 w-2 rounded-full", n === i ? "bg-black" : "bg-black/25")} aria-label={`Show image ${n + 1}`} />
+              <button key={src} onClick={() => setI(n)} className={cn("h-2 w-2 rounded-full", n === i ? "bg-black" : "bg-black/25")} aria-label={`Show photo ${n + 1} of ${images.length}: ${title}`} />
             ))}
           </div>
         )}

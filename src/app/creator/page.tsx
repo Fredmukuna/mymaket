@@ -8,7 +8,9 @@ import { EmptyState, StatusBadge } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { requireCreator } from "@/lib/auth";
 import { getCategories } from "@/lib/data/catalog";
-import { getCreatorOrders, getCreatorStats } from "@/lib/data/dashboard";
+import { getCreatorOrders, getCreatorStats, getCreatorWhatsAppStats } from "@/lib/data/dashboard";
+import { HBarList } from "@/components/dashboard/widgets";
+import { VisitorsChart } from "@/components/dashboard/charts";
 import { formatMoney, percentChange, timeAgo } from "@/lib/utils";
 import { getSiteFlags } from "@/lib/site-flags";
 import { normalizeWhatsApp } from "@/lib/whatsapp";
@@ -40,6 +42,7 @@ export default async function CreatorOverview() {
         </div>
       )}
 
+      {flags.whatsapp_ordering ? <WhatsAppOverview creatorId={creator.id} handle={creator.handle} /> : <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard emphasis label="Available to withdraw" value={formatMoney(stats.balance.available, cur)} hint={`${formatMoney(stats.balance.pending, cur)} clearing`} />
         <StatCard label="Revenue" value={formatMoney(stats.revenue30, cur)} change={percentChange(stats.revenue30, stats.revenuePrev30)} hint="vs previous 30 days" />
@@ -92,6 +95,44 @@ export default async function CreatorOverview() {
             })}
           </ul>
         )}
+      </Panel>
+      </>}
+    </>
+  );
+}
+
+/** Overview while "Order on WhatsApp" is on: no money moves through myMaket, so show interest instead of earnings. */
+async function WhatsAppOverview({ creatorId, handle }: { creatorId: string; handle: string }) {
+  const w = await getCreatorWhatsAppStats(creatorId);
+  const rate = w.views30 ? ((w.starts30 / w.views30) * 100).toFixed(1) : "0";
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard emphasis label="WhatsApp orders started" value={w.starts30.toLocaleString()} change={w.startsPrev30 || w.starts30 ? percentChange(w.starts30, w.startsPrev30) : undefined} hint="Last 30 days" />
+        <StatCard label="Store & product views" value={w.views30.toLocaleString()} change={w.viewsPrev30 || w.views30 ? percentChange(w.views30, w.viewsPrev30) : undefined} hint="Last 30 days" />
+        <StatCard label="Order rate" value={`${rate}%`} hint="Views that led to a WhatsApp order" />
+        <StatCard label="Products live" value={w.liveProducts.toLocaleString()} hint={w.liveProducts ? "Visible in your store" : "Add your first product"} />
+      </div>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1.7fr_1fr]">
+        <Panel title="Views and WhatsApp orders, last 30 days"
+          action={<span className="flex gap-3 text-xs"><span><span className="text-brand" aria-hidden>■</span> Views</span><span><span className="text-accent" aria-hidden>■</span> WhatsApp orders</span></span>}>
+          <VisitorsChart data={w.series} bucket="day" primary="views" primaryName="Views" second="starts" secondName="WhatsApp orders" height={260} />
+        </Panel>
+        <Panel title="Most ordered on WhatsApp">
+          {w.topProducts.length ? <HBarList rows={w.topProducts} /> : (
+            <EmptyState icon={Package} title="No WhatsApp orders yet" body="When shoppers tap “Order on WhatsApp”, your most-wanted products show here." />
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="How WhatsApp orders work" className="mt-6">
+        <ol className="grid gap-4 text-sm sm:grid-cols-3">
+          <li className="border border-black/15 p-4"><b className="mb-1 block text-base">1. A shopper taps Order</b>WhatsApp opens on their phone with a message to you: your store name, the product, price and their details.</li>
+          <li className="border border-black/15 p-4"><b className="mb-1 block text-base">2. You reply and agree</b>Confirm it&apos;s available, then agree payment (mobile money or cash) and delivery in the chat.</li>
+          <li className="border border-black/15 p-4"><b className="mb-1 block text-base">3. You deliver</b>Send digital files in the chat, or arrange delivery or pick-up for physical items.</li>
+        </ol>
+        <div className="mt-5"><ButtonLink href={`/${handle}`} variant="secondary">View your store</ButtonLink></div>
       </Panel>
     </>
   );

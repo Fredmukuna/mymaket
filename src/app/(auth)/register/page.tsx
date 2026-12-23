@@ -22,7 +22,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     <>
       <h1 className="text-[2.4rem]">{asCreator ? "Open your store" : "Create an account"}</h1>
       <p className="mb-8 mt-2 text-muted">
-        {storesOpen ? "Free to start. You only pay 5% when you make a sale." : "New stores are paused right now, but you can still sign up to shop."}
+        {storesOpen ? (flags.whatsapp_ordering ? "Free to start. Customers order straight to your WhatsApp and pay you directly." : "Free to start. You only pay 5% when you make a sale.") : "New stores are paused right now, but you can still sign up to shop."}
       </p>
       <RegisterForm defaultRole={asCreator ? "creator" : "customer"} />
       <p className="mt-8 text-center text-sm text-muted">Already have an account? <Link href="/login" className="underline underline-offset-4">Log in</Link></p>

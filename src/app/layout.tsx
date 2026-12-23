@@ -30,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={outfit.variable}>
       <body>
+        <a href="#main" className="sr-only z-[100] rounded-full bg-black px-5 py-3 text-base font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to main content</a>
         <Providers>{children}</Providers>
         <PwaSetup />
       </body>

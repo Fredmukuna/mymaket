@@ -10,6 +10,7 @@ import { useCart } from "@/store/cart";
 import { formatMoney } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { ShieldCheck } from "lucide-react";
 import { orderMessage, waLink } from "@/lib/whatsapp";
 
 /** Price, quantity, green "Add to Cart" and outlined "Buy Now" (Wix product page). */
@@ -108,6 +109,12 @@ export function PurchasePanel({ product: p, whatsapp }: {
           {whatsapp.number
             ? <>Opens WhatsApp with your order to <b className="text-black">{whatsapp.store}</b>. You agree payment and delivery with them directly.</>
             : <><b className="text-black">{whatsapp.store}</b> hasn&apos;t added a WhatsApp number yet, so they can&apos;t take orders right now.</>}
+        </p>
+      )}
+      {whatsapp?.number && (
+        <p className="mt-3 flex gap-2 border-l-4 border-brand bg-brand-soft/60 px-3 py-2.5 text-sm">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+          <span><b>Stay safe:</b> confirm the item and price with the seller before you pay. myMaket never asks you for money or your PIN.</span>
         </p>
       )}
     </div>

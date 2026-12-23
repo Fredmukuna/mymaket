@@ -1,4 +1,5 @@
 import { DashboardShell } from "./shell";
+import { getSiteFlags } from "@/lib/site-flags";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { requireRole } from "@/lib/auth";
 import { getNotifications } from "@/lib/data/dashboard";
@@ -22,6 +23,7 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
     <>
       <DemoBanner />
       <DashboardShell
+        whatsapp={(await getSiteFlags()).whatsapp_ordering}
         area={area}
         areas={areas}
         storeHandle={session.creator?.handle}

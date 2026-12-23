@@ -61,7 +61,7 @@ export function ProductCover({
     return (
       <div className={cn("relative overflow-hidden bg-surface-2", className)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <img src={coverUrl} alt={size === "lg" ? title : ""} className="h-full w-full object-cover" loading="lazy" />
       </div>
     );
   }
