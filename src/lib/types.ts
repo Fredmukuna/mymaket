@@ -88,6 +88,8 @@ export interface Product {
   pay_what_you_want: boolean;
   min_price: number | null;
   cover_url: string | null;
+  /** Seller-written description of the main photo, for screen readers. */
+  cover_alt?: string | null;
   gallery: string[];
   tags: string[];
   featured: boolean;

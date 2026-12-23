@@ -52,16 +52,18 @@ function Motif({ type, ink }: { type: ProductType; ink: string }) {
 }
 
 export function ProductCover({
-  id, title, type, creator, coverUrl, className, size = "md",
+  id, title, type, creator, coverUrl, className, size = "md", alt,
 }: {
   id: string; title: string; type: ProductType; creator?: string; coverUrl?: string | null;
+  /** Description for screen readers. Large photos default to the product name; small ones are decorative. */
+  alt?: string;
   className?: string; size?: "sm" | "md" | "lg";
 }) {
   if (coverUrl) {
     return (
       <div className={cn("relative overflow-hidden bg-surface-2", className)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={coverUrl} alt={size === "lg" ? title : ""} className="h-full w-full object-cover" loading="lazy" />
+        <img src={coverUrl} alt={alt ?? (size === "lg" ? title : "")} className="h-full w-full object-cover" loading="lazy" />
       </div>
     );
   }

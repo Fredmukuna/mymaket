@@ -7,7 +7,7 @@
  */
 export const PUBLIC_PRODUCT_COLUMNS = [
   "id", "creator_id", "category_id", "slug", "title", "description", "type", "format", "delivery", "refund",
-  "price", "currency", "inventory_qty", "status", "cover_url", "featured", "created_at", "summary",
+  "price", "currency", "inventory_qty", "status", "cover_url", "cover_alt", "featured", "created_at", "summary",
   "compare_at_price", "pay_what_you_want", "min_price", "gallery", "tags", "track_inventory", "sku",
   "requires_shipping", "shipping_fee", "weight_grams", "event_starts_at", "event_ends_at", "event_venue",
   "event_online_url", "service_duration_minutes", "booking_url", "download_limit", "access_days",

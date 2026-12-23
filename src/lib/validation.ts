@@ -10,6 +10,7 @@ export const productSchema = z.object({
   category_id: z.string().uuid().nullish().or(z.literal("").transform(() => null)),
   audience: z.enum(["men", "women", "unisex"]).nullish().or(z.literal("").transform(() => null)),
   cover_url: z.string().url().nullish(),
+  cover_alt: z.string().trim().max(250).nullish().transform((v) => v || null),
   gallery: z.array(z.string().url()).max(8).optional(),
   currency: z.string().length(3).optional(),
   price: money,

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { ProductType } from "@/lib/types";
 
 /** Wix product media: vertical thumbnails on the left, large square image, "Enlarge" lightbox. */
-export function ProductGallery({ id, title, type, creator, images }: { id: string; title: string; type: ProductType; creator?: string; images: string[] }) {
+export function ProductGallery({ id, title, type, creator, images, coverAlt }: { id: string; title: string; type: ProductType; creator?: string; images: string[]; coverAlt?: string | null }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
   const current = images[i] ?? null;
@@ -27,7 +27,7 @@ export function ProductGallery({ id, title, type, creator, images }: { id: strin
         </ul>
       )}
       <div className="relative flex-1">
-        <ProductCover id={id} title={title} type={type} creator={creator} coverUrl={current} size="lg" className="aspect-square w-full bg-surface-2" />
+        <ProductCover id={id} title={title} type={type} creator={creator} coverUrl={current} size="lg" alt={i === 0 && coverAlt ? coverAlt : images.length > 1 ? `${title}, photo ${i + 1} of ${images.length}` : title} className="aspect-square w-full bg-surface-2" />
         {current && (
           <button onClick={() => setZoom(true)} className="absolute bottom-4 right-4 grid h-[30px] w-[30px] place-items-center rounded-full bg-white" aria-label={`Enlarge photo of ${title}`}>
             <Maximize2 className="h-3.5 w-3.5" />
@@ -45,7 +45,7 @@ export function ProductGallery({ id, title, type, creator, images }: { id: strin
         <div className="fixed inset-0 z-[60] grid place-items-center bg-white p-4" role="dialog" aria-modal="true" aria-label={title}>
           <button onClick={() => setZoom(false)} className="absolute right-4 top-4 grid h-10 w-10 place-items-center" aria-label="Close"><X className="h-6 w-6" /></button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current} alt={title} className="max-h-full max-w-full object-contain" />
+          <img src={current} alt={i === 0 && coverAlt ? coverAlt : title} className="max-h-full max-w-full object-contain" />
         </div>
       )}
     </div>

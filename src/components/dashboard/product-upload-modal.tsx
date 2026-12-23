@@ -24,7 +24,7 @@ const TYPES: { type: ProductType; icon: React.ElementType; blurb: string }[] = [
 const STEPS = ["Type", "Details", "Price & delivery", "Review"];
 
 interface Draft {
-  type: ProductType; title: string; summary: string; description: string; category_id: string; audience: "" | "men" | "women" | "unisex"; cover_url: string | null;
+  type: ProductType; title: string; summary: string; description: string; category_id: string; audience: "" | "men" | "women" | "unisex"; cover_url: string | null; cover_alt: string;
   price: string; compare_at_price: string; pay_what_you_want: boolean; min_price: string;
   files: UploadedFile[]; download_limit: string;
   modules: { title: string; lessons: { title: string; is_preview: boolean }[] }[];
@@ -35,7 +35,7 @@ interface Draft {
 }
 
 const empty = (type: ProductType = "digital"): Draft => ({
-  type, title: "", summary: "", description: "", category_id: "", audience: "", cover_url: null,
+  type, title: "", summary: "", description: "", category_id: "", audience: "", cover_url: null, cover_alt: "",
   price: "", compare_at_price: "", pay_what_you_want: false, min_price: "",
   files: [], download_limit: "5",
   modules: [{ title: "Getting started", lessons: [{ title: "Welcome", is_preview: true }] }],
@@ -48,7 +48,7 @@ const empty = (type: ProductType = "digital"): Draft => ({
 function fromProduct(p: Product): Draft {
   return {
     ...empty(p.type), title: p.title, summary: p.summary ?? "", description: p.description ?? "", category_id: p.category_id ?? "", audience: p.audience ?? "",
-    cover_url: p.cover_url, price: String(p.price), compare_at_price: p.compare_at_price ? String(p.compare_at_price) : "",
+    cover_url: p.cover_url, cover_alt: p.cover_alt ?? "", price: String(p.price), compare_at_price: p.compare_at_price ? String(p.compare_at_price) : "",
     pay_what_you_want: p.pay_what_you_want, min_price: p.min_price ? String(p.min_price) : "",
     download_limit: p.download_limit ? String(p.download_limit) : "", event_starts_at: p.event_starts_at?.slice(0, 16) ?? "",
     event_venue: p.event_venue ?? "", inventory_qty: p.inventory_qty != null ? String(p.inventory_qty) : "",
@@ -68,7 +68,11 @@ export function ProductUploadModal({ open, onClose, categories, currency, produc
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<"draft" | "submit" | null>(null);
   const [uploading, setUploading] = useState(false);
-  const up = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const up = (patch: Partial<Draft>) => {
+    setD((x) => ({ ...x, ...patch }));
+    // clear the error on any field the seller just changed
+    setErrors((e) => { const keys = Object.keys(patch).filter((k) => k in e); if (!keys.length) return e; const n = { ...e }; keys.forEach((k) => delete n[k]); return n; });
+  };
   const num = (s: string) => (s.trim() === "" ? null : Number(s));
 
   function check(s: number) {
@@ -106,7 +110,7 @@ export function ProductUploadModal({ open, onClose, categories, currency, produc
     setSaving(mode);
     const body = {
       type: d.type, title: d.title.trim(), summary: d.summary.trim(), description: d.description.trim() || null,
-      category_id: d.category_id || null, audience: d.audience || null, cover_url: d.cover_url, currency,
+      category_id: d.category_id || null, audience: d.audience || null, cover_url: d.cover_url, cover_alt: d.cover_url ? d.cover_alt.trim() || null : null, currency,
       price: Number(d.price), compare_at_price: num(d.compare_at_price),
       pay_what_you_want: d.pay_what_you_want, min_price: d.pay_what_you_want ? num(d.min_price) ?? 0 : null,
       download_limit: num(d.download_limit), files: d.files,
@@ -169,7 +173,7 @@ export function ProductUploadModal({ open, onClose, categories, currency, produc
           )}
 
           {step === 1 && (
-            <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+            <div className="grid gap-5 sm:grid-cols-[1fr_260px]">
               <div className="space-y-5">
                 <Input label="Title" name="title" value={d.title} onChange={(e) => up({ title: e.target.value })} error={errors.title} maxLength={140} placeholder="e.g. The Lusaka Budget Planner" />
                 <Input label="Summary" name="summary" value={d.summary} onChange={(e) => up({ summary: e.target.value })} error={errors.summary} maxLength={180} hint="One line that sells it. Shown on product cards." />
@@ -190,7 +194,15 @@ export function ProductUploadModal({ open, onClose, categories, currency, produc
                   </Select>
                 </div>
               </div>
+              <div className="space-y-4">
               <CoverUpload value={d.cover_url} onChange={(cover_url) => up({ cover_url })} />
+              {d.cover_url && (
+                <Input label="Photo description (optional)" name="cover_alt" maxLength={250} value={d.cover_alt}
+                  onChange={(e) => up({ cover_alt: e.target.value })}
+                  placeholder={`e.g. ${d.title.trim() ? `${d.title.trim()}, ` : ""}shown from the front on a plain background`}
+                  hint="Describe what's in the photo for shoppers who use a screen reader. If you leave it empty, we use the product name." />
+              )}
+              </div>
             </div>
           )}
 

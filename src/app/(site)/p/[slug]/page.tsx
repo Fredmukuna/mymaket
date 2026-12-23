@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,826px)_1fr] lg:gap-8">
-        <ProductGallery id={p.id} title={p.title} type={p.type} creator={p.creator?.store_name} images={images} />
+        <ProductGallery id={p.id} title={p.title} type={p.type} creator={p.creator?.store_name} images={images} coverAlt={p.cover_alt} />
 
         <div className="lg:sticky lg:top-[74px] lg:self-start lg:pr-2">
           <nav aria-label="Breadcrumb" className="mb-3 text-sm">
