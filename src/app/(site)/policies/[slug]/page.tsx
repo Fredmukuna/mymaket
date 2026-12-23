@@ -19,7 +19,6 @@ export default async function PolicyPage({ params }: { params: Params }) {
   return (
     <article className="mx-auto max-w-3xl bg-white px-5 pb-24 pt-12">
       <h1 className="text-[2.4rem] sm:text-[3rem]">{p.title}</h1>
-      <p className="mt-2 text-sm">Last updated {p.updated}</p>
       <div className="mt-10 space-y-8">
         {p.sections.map(([h, body]) => (
           <section key={h}>
