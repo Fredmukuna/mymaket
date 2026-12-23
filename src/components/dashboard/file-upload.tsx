@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { FileText, ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
+import { PhotoAdjuster } from "./photo-adjuster";
 import { cn, formatBytes } from "@/lib/utils";
 
 /** Supabase free plan caps uploads at 50 MB. Raise with NEXT_PUBLIC_MAX_UPLOAD_MB on Pro. */
@@ -45,28 +46,45 @@ async function uploadOne(file: File, bucket: "imaket-covers" | "imaket-product-f
 export function CoverUpload({ value, onChange }: { value: string | null; onChange: (url: string | null) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
-  async function pick(f?: File) {
+  // Photo being framed in the square before upload (a new pick, or the current cover).
+  const [adjusting, setAdjusting] = useState<{ src: string; name: string; local: boolean } | null>(null);
+  function pick(f?: File) {
     if (!f) return;
     if (!f.type.startsWith("image/")) return toast.error("Choose a PNG, JPG or WebP image.");
-    if (f.size > 10 * 1024 * 1024) return toast.error("Cover images can be up to 10 MB.");
+    if (f.size > 15 * 1024 * 1024) return toast.error("Photos can be up to 15 MB.");
+    setAdjusting({ src: URL.createObjectURL(f), name: f.name, local: true });
+  }
+  async function upload(f: File) {
+    if (adjusting?.local) URL.revokeObjectURL(adjusting.src);
+    setAdjusting(null);
     try {
       setProgress(0);
       const up = await uploadOne(f, "imaket-covers", setProgress);
       onChange(up.url ?? null);
     } catch (e) { toast.error((e as Error).message); } finally { setProgress(null); }
   }
+  if (adjusting) {
+    return <PhotoAdjuster src={adjusting.src} name={adjusting.name} onDone={upload}
+      onCancel={() => { if (adjusting.local) URL.revokeObjectURL(adjusting.src); setAdjusting(null); }} />;
+  }
   return (
     <div>
       <span className="label">Cover image</span>
       <button type="button" onClick={() => input.current?.click()}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}
-        className="relative flex aspect-[4/3] w-full max-w-[260px] flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed bg-surface-2/40 text-sm text-muted hover:border-brand hover:text-brand">
+        className="relative flex aspect-square w-full max-w-[260px] flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed bg-surface-2/40 text-sm text-muted hover:border-brand hover:text-brand">
         {value
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={value} alt="Cover preview" className="absolute inset-0 h-full w-full object-cover" />
-          : progress != null ? <><Loader2 className="h-6 w-6 animate-spin" />{progress}%</> : <><ImagePlus className="h-6 w-6" /> Add a cover<span className="text-xs">1600×1200 works best</span></>}
+          : progress != null ? <><Loader2 className="h-6 w-6 animate-spin" />{progress}%</> : <><ImagePlus className="h-6 w-6" /> Add a photo<span className="text-xs">You can adjust it to fit next</span></>}
       </button>
-      {value && <button type="button" onClick={() => onChange(null)} className="mt-2 text-sm text-muted hover:text-danger">Remove cover</button>}
+      {value && (
+        <div className="mt-2 flex gap-4 text-sm">
+          <button type="button" onClick={() => setAdjusting({ src: value, name: "cover.jpg", local: false })} className="font-semibold underline underline-offset-4">Adjust to fit</button>
+          <button type="button" onClick={() => input.current?.click()} className="text-muted hover:text-fg">Change</button>
+          <button type="button" onClick={() => onChange(null)} className="text-muted hover:text-danger">Remove</button>
+        </div>
+      )}
       <p className="mt-1.5 text-xs text-muted">No cover? We&apos;ll generate one from your title.</p>
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
     </div>
