@@ -196,6 +196,20 @@ export const DEMO_PRODUCTS: Product[] = ([
     tags: ["chitenge", "jacket"],
   },
   {
+    id: "p-skyline-print", creator_id: "cr-mutale", category_id: "cat-design", type: "physical", audience: "unisex",
+    title: "Lusaka Skyline Print (A3)", price: 390, currency: "ZMW", requires_shipping: true, shipping_fee: 50,
+    track_inventory: true, inventory_qty: 2,
+    summary: "Signed A3 print of the Lusaka skyline at dusk, on heavy matte paper.",
+    tags: ["print", "art", "lusaka"],
+  },
+  {
+    id: "p-kitenge-shirt", creator_id: "cr-mutale", category_id: "cat-fashion", type: "physical", audience: "men",
+    title: "Kitenge Short-Sleeve Shirt", price: 420, currency: "ZMW", requires_shipping: true, shipping_fee: 60,
+    track_inventory: true, inventory_qty: 0,
+    summary: "Relaxed-fit shirt in a bold kitenge print. Sizes S to XXL.",
+    tags: ["kitenge", "shirt"],
+  },
+  {
     id: "p-copperbelt-summit", creator_id: "cr-zedcreatives", category_id: "cat-events", type: "ticket",
     title: "Copperbelt Creatives Summit 2026", price: 350, currency: "ZMW", featured: true,
     event_starts_at: "2026-11-21T08:00:00+02:00", event_venue: "Edinburgh Hotel, Kitwe",

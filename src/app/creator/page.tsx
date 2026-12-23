@@ -105,12 +105,21 @@ export default async function CreatorOverview() {
 async function WhatsAppOverview({ creatorId, handle }: { creatorId: string; handle: string }) {
   const w = await getCreatorWhatsAppStats(creatorId);
   const rate = w.views30 ? ((w.starts30 / w.views30) * 100).toFixed(1) : "0";
+  const unrecorded = w.startsToday - w.soldToday;
   return (
     <>
+      {unrecorded > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-4 border-l-4 border-black bg-[#FEF3C7] p-4">
+          <p className="min-w-0 flex-1 text-[#78350F]">
+            <b>You had {w.startsToday} WhatsApp {w.startsToday === 1 ? "order" : "orders"} today.</b> Did any sell? Tap <b>Sold</b> on the product to update your stock.
+          </p>
+          <ButtonLink href="/creator/products">Record sales</ButtonLink>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard emphasis label="WhatsApp orders started" value={w.starts30.toLocaleString()} change={w.startsPrev30 || w.starts30 ? percentChange(w.starts30, w.startsPrev30) : undefined} hint="Last 30 days" />
-        <StatCard label="Store & product views" value={w.views30.toLocaleString()} change={w.viewsPrev30 || w.views30 ? percentChange(w.views30, w.viewsPrev30) : undefined} hint="Last 30 days" />
-        <StatCard label="Order rate" value={`${rate}%`} hint="Views that led to a WhatsApp order" />
+        <StatCard emphasis label="Sales recorded" value={w.sold30.toLocaleString()} hint={w.sold30 ? `${formatMoney(w.soldValue30, w.currency)} · last 30 days` : "Tap Sold on a product after a WhatsApp sale"} />
+        <StatCard label="WhatsApp orders started" value={w.starts30.toLocaleString()} change={w.startsPrev30 || w.starts30 ? percentChange(w.starts30, w.startsPrev30) : undefined} hint="Last 30 days" />
+        <StatCard label="Store & product views" value={w.views30.toLocaleString()} change={w.viewsPrev30 || w.views30 ? percentChange(w.views30, w.viewsPrev30) : undefined} hint={`${rate}% started a WhatsApp order`} />
         <StatCard label="Products live" value={w.liveProducts.toLocaleString()} hint={w.liveProducts ? "Visible in your store" : "Add your first product"} />
       </div>
 

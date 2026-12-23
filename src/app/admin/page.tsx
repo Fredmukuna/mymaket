@@ -3,7 +3,8 @@ import { Flag, Package, ShoppingBag, Store, UserPlus, Wallet } from "lucide-reac
 import { HBarList, PageHeader, Panel, StatCard } from "@/components/dashboard/widgets";
 import { RevenueChart } from "@/components/dashboard/charts";
 import { getAdminStats, getModerationQueue } from "@/lib/data/dashboard";
-import { getAccounts, getActivity, getTopSellers, getVisitorStats, type Activity } from "@/lib/data/admin";
+import { getAccounts, getActivity, getRecordedSales, getTopSellers, getVisitorStats, type Activity } from "@/lib/data/admin";
+import { getSiteFlags } from "@/lib/site-flags";
 import { requireRole } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { formatMoney, percentChange, timeAgo } from "@/lib/utils";
@@ -17,12 +18,13 @@ const ICON: Record<Activity["kind"], { Icon: React.ElementType; cls: string }> =
   order: { Icon: ShoppingBag, cls: "bg-black text-lime" },
   report: { Icon: Flag, cls: "bg-[#FEF3C7] text-[#92400E]" },
   payout: { Icon: Wallet, cls: "bg-brand-soft text-brand" },
+  sale: { Icon: ShoppingBag, cls: "bg-[#25D366]/25 text-black" },
 };
 
 export default async function AdminOverview() {
   await requireRole(["admin"], "/admin");
-  const [s, queue, visitors, accounts, activity, top] = await Promise.all([
-    getAdminStats(), getModerationQueue(), getVisitorStats("30d"), getAccounts(), getActivity(8), getTopSellers(30),
+  const [s, queue, visitors, accounts, activity, top, recorded, flags] = await Promise.all([
+    getAdminStats(), getModerationQueue(), getVisitorStats("30d"), getAccounts(), getActivity(8), getTopSellers(30), getRecordedSales(30), getSiteFlags(),
   ]);
   const cur = env.defaultCurrency;
   const since30 = Date.now() - 30 * 86400000;
@@ -38,7 +40,9 @@ export default async function AdminOverview() {
         <StatCard emphasis label="Gross sales" value={formatMoney(s.gmv30, cur)} change={percentChange(s.gmv30, s.gmvPrev30)} hint="vs previous 30 days" />
         <Link href="/admin/visitors" className="block hover:opacity-90"><StatCard label="Visitors" value={visitors.visitors.toLocaleString()} hint={`🟢 ${visitors.online} online now`} /></Link>
         <Link href="/admin/accounts" className="block hover:opacity-90"><StatCard label="New accounts" value={new30.toLocaleString()} hint={`${newToday} today`} /></Link>
-        <StatCard label="Paid orders" value={s.orders30.toLocaleString()} hint={`${formatMoney(s.fees30, cur)} in fees`} />
+        {flags.whatsapp_ordering
+          ? <StatCard label="Sales recorded by stores" value={recorded.count.toLocaleString()} hint={`${formatMoney(recorded.value, cur)} · ${recorded.today} today`} />
+          : <StatCard label="Paid orders" value={s.orders30.toLocaleString()} hint={`${formatMoney(s.fees30, cur)} in fees`} />}
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">

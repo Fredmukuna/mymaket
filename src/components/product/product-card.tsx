@@ -11,18 +11,20 @@ import type { Product } from "@/lib/types";
 export function ProductCard({ product: p, className, showCreator = true, align = "left" }: {
   product: Product; className?: string; showCreator?: boolean; align?: "left" | "center";
 }) {
-  const soldOut = p.track_inventory && p.inventory_qty === 0;
+  const soldOut = p.track_inventory && (p.inventory_qty ?? 0) <= 0;
+  const low = p.track_inventory && !soldOut && (p.inventory_qty ?? 0) <= 3 ? p.inventory_qty! : 0;
   const onSale = !!p.compare_at_price && p.compare_at_price > p.price;
   return (
     <article className={cn("group relative flex flex-col", className)}>
       <div className="relative overflow-hidden bg-surface-2">
         <Link href={`/p/${p.slug}`} className="block" aria-label={p.title}>
           <ProductCover id={p.id} title={p.title} type={p.type} creator={p.creator?.store_name} coverUrl={p.cover_url}
-            className="aspect-square transition-transform duration-500 group-hover:scale-[1.03]" />
+            className={cn("aspect-square transition-transform duration-500 group-hover:scale-[1.03]", soldOut && "opacity-60 grayscale")} />
         </Link>
-        {(soldOut || onSale) && (
-          <span className="pointer-events-none absolute left-0 top-0 bg-black px-2.5 py-1 text-xs text-white">
-            {soldOut ? "Out of Stock" : "Sale"}
+        {(soldOut || onSale || low > 0) && (
+          <span className={cn("pointer-events-none absolute left-0 top-0 px-2.5 py-1 text-xs font-semibold",
+            soldOut ? "border border-black bg-white text-black" : low && !onSale ? "bg-[#FEF3C7] text-[#78350F]" : "bg-black text-white")}>
+            {soldOut ? "Sold out" : onSale ? "Sale" : `Only ${low} left`}
           </span>
         )}
         <QuickViewButton product={p} />

@@ -23,7 +23,8 @@ export function PurchasePanel({ product: p, whatsapp }: {
   const add = useCart((s) => s.add);
   const setOpen = useCart((s) => s.setOpen);
   const multi = p.type === "physical" || p.type === "ticket";
-  const soldOut = p.track_inventory && p.inventory_qty === 0;
+  const soldOut = p.track_inventory && (p.inventory_qty ?? 0) <= 0;
+  const low = p.track_inventory && !soldOut && (p.inventory_qty ?? 0) <= 3 ? p.inventory_qty! : 0;
   const maxQty = p.track_inventory ? p.inventory_qty ?? 50 : 50;
   const [qty, setQty] = useState(1);
   const [custom, setCustom] = useState(String(p.price));
@@ -76,6 +77,8 @@ export function PurchasePanel({ product: p, whatsapp }: {
           {formatMoney(p.price, p.currency)}
         </p>
       )}
+      {soldOut && <p className="mt-3 inline-block border border-black px-3 py-1 text-sm font-semibold">Sold out</p>}
+      {low > 0 && <p className="mt-3 inline-block bg-[#FEF3C7] px-3 py-1 text-sm font-semibold text-[#78350F]">Only {low} left</p>}
 
       {multi && !soldOut && (
         <fieldset className="mt-6">
@@ -87,7 +90,7 @@ export function PurchasePanel({ product: p, whatsapp }: {
       <div className="mt-6 space-y-3">
         <button disabled={soldOut} onClick={() => addToCart(false)}
           className="h-10 w-full rounded-[20px] bg-brand text-base text-white hover:bg-[#0B5C56] disabled:opacity-50">
-          {soldOut ? "Out of Stock" : "Add to Cart"}
+          {soldOut ? "Sold out" : "Add to Cart"}
         </button>
         <div className="flex gap-3">
           {whatsapp ? (

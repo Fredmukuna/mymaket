@@ -289,6 +289,8 @@ export async function getPlatformSettings(): Promise<Record<string, unknown>> {
 
 export interface WhatsAppStats {
   starts30: number; startsPrev30: number; views30: number; viewsPrev30: number; liveProducts: number;
+  /** Sales the store recorded with "Sold" in Creator studio. */
+  sold30: number; soldValue30: number; currency: string; startsToday: number; soldToday: number;
   series: { t: string; views: number; starts: number }[];
   topProducts: { label: string; value: number }[];
 }
@@ -302,18 +304,26 @@ export async function getCreatorWhatsAppStats(creatorId: string): Promise<WhatsA
   if (isDemoMode) {
     const series = blank().map((s, i) => ({ ...s, views: Math.round(80 + i * 3 + 30 * Math.sin(i / 2)), starts: Math.round(4 + i * 0.25 + 2 * Math.sin(i / 1.7)) }));
     return {
+      sold30: 61, soldValue30: 14820, currency: "ZMW", startsToday: 3, soldToday: 1,
       starts30: series.reduce((a, s) => a + s.starts, 0), startsPrev30: 118, views30: series.reduce((a, s) => a + s.views, 0), viewsPrev30: 2600, liveProducts: 6, series,
       topProducts: [{ label: "The Lusaka Budget Planner", value: 64 }, { label: "Chitenge Weekender Tote", value: 41 }, { label: "Kitenge Shirt", value: 22 }, { label: "Shea Body Butter", value: 9 }],
     };
   }
   const supabase = (await getServerSupabase())!;
-  const [{ data: events }, { count: prevStarts }, { count: prevViews }, { count: live }] = await Promise.all([
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const [{ data: events }, { count: prevStarts }, { count: prevViews }, { count: live }, { data: sales }] = await Promise.all([
     supabase.from("imaket_analytics_events").select("event, product_id, created_at").eq("creator_id", creatorId)
       .in("event", ["checkout_start", "product_view", "store_view"]).gte("created_at", start.toISOString()).limit(20000),
     supabase.from("imaket_analytics_events").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).eq("event", "checkout_start").gte("created_at", prev.toISOString()).lt("created_at", start.toISOString()),
     supabase.from("imaket_analytics_events").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).in("event", ["product_view", "store_view"]).gte("created_at", prev.toISOString()).lt("created_at", start.toISOString()),
     supabase.from("imaket_products").select("id", { count: "exact", head: true }).eq("creator_id", creatorId).eq("status", "published"),
+    supabase.from("imaket_recorded_sales").select("quantity, unit_price, currency, created_at").eq("creator_id", creatorId).gte("created_at", start.toISOString()).limit(20000),
   ]);
+  let sold30 = 0, soldValue30 = 0, soldToday = 0, startsToday = 0;
+  for (const s of (sales ?? []) as { quantity: number; unit_price: number; created_at: string }[]) {
+    sold30 += s.quantity; soldValue30 += s.quantity * Number(s.unit_price);
+    if (new Date(s.created_at) >= today) soldToday += s.quantity;
+  }
   const series = blank();
   const idx = new Map(series.map((s, i) => [day(new Date(s.t)), i]));
   const perProduct = new Map<string, number>();
@@ -321,7 +331,7 @@ export async function getCreatorWhatsAppStats(creatorId: string): Promise<WhatsA
   for (const e of (events ?? []) as { event: string; product_id: string | null; created_at: string }[]) {
     const i = idx.get(day(new Date(e.created_at)));
     if (e.event === "checkout_start") {
-      starts++; if (i !== undefined) series[i].starts++;
+      starts++; if (new Date(e.created_at) >= today) startsToday++; if (i !== undefined) series[i].starts++;
       if (e.product_id) perProduct.set(e.product_id, (perProduct.get(e.product_id) ?? 0) + 1);
     } else { views++; if (i !== undefined) series[i].views++; }
   }
@@ -329,6 +339,7 @@ export async function getCreatorWhatsAppStats(creatorId: string): Promise<WhatsA
   const { data: titles } = ids.length ? await supabase.from("imaket_products").select("id, title").in("id", ids) : { data: [] };
   const titleBy = new Map((titles ?? []).map((t) => [t.id as string, t.title as string]));
   return {
+    sold30, soldValue30, currency: ((sales ?? [])[0] as { currency?: string } | undefined)?.currency ?? "ZMW", startsToday, soldToday,
     starts30: starts, startsPrev30: prevStarts ?? 0, views30: views, viewsPrev30: prevViews ?? 0, liveProducts: live ?? 0, series,
     topProducts: [...perProduct].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({ label: titleBy.get(id) ?? "Removed product", value: n })),
   };

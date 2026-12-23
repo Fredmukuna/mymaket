@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Archive, ExternalLink, MoreHorizontal, Package, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProductUploadModal } from "./product-upload-modal";
+import { RecordSale, StockCell } from "./record-sale";
 import { ProductCover } from "@/components/product/product-cover";
 import { EmptyState, StatusBadge, Table, THead } from "@/components/ui/primitives";
 import { cn, formatMoney, PRODUCT_TYPE_LABEL } from "@/lib/utils";
@@ -13,11 +14,15 @@ import type { Category, Product, ProductStatus } from "@/lib/types";
 
 const FILTERS: (ProductStatus | "all")[] = ["all", "published", "pending_review", "draft", "rejected", "archived"];
 
-export function ProductsTable({ products, categories, currency }: { products: Product[]; categories: Category[]; currency: string }) {
+export function ProductsTable({ products, categories, currency, whatsapp = false }: { products: Product[]; categories: Category[]; currency: string; whatsapp?: boolean }) {
   const router = useRouter();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [editing, setEditing] = useState<Product | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
+  // Live stock and sales after "Sold" taps, so the row updates instantly.
+  const [live, setLive] = useState<Record<string, { stock: number | null; sales: number }>>({});
+  const stockOf = (p: Product) => live[p.id]?.stock ?? p.inventory_qty ?? null;
+  const salesOf = (p: Product) => live[p.id]?.sales ?? p.sales_count ?? 0;
   const shown = filter === "all" ? products : products.filter((p) => p.status === filter);
 
   async function act(p: Product, action: "archive" | "delete") {
@@ -50,7 +55,7 @@ export function ProductsTable({ products, categories, currency }: { products: Pr
         })}
       </div>
       <Table>
-        <THead cols={["Product", "Status", { label: "Price", className: "text-right" }, { label: "Sales", className: "text-right" }, { label: "Stock", className: "text-right" }, ""]} />
+        <THead cols={["Product", "Status", { label: "Price", className: "text-right" }, { label: "Sales", className: "text-right" }, { label: "Stock", className: "text-right" }, ...(whatsapp ? [{ label: "Record a sale", className: "text-right" }] : []), ""]} />
         <tbody className="divide-y">
           {shown.map((p) => (
             <tr key={p.id} className="hover:bg-surface-2/40">
@@ -66,8 +71,13 @@ export function ProductsTable({ products, categories, currency }: { products: Pr
               </td>
               <td data-label="Status"><StatusBadge status={p.status} /></td>
               <td data-label="Price" className="text-right tabular-nums">{formatMoney(p.price, p.currency)}</td>
-              <td data-label="Sales" className="text-right tabular-nums">{(p.sales_count ?? 0).toLocaleString()}</td>
-              <td data-label="Stock" className="text-right tabular-nums">{p.track_inventory ? p.inventory_qty ?? 0 : "∞"}</td>
+              <td data-label="Sales" className="text-right tabular-nums">{salesOf(p).toLocaleString()}</td>
+              <td data-label="Stock" className="text-right"><StockCell product={p} stock={stockOf(p)} /></td>
+              {whatsapp && (
+                <td data-label="Record a sale" className="text-right">
+                  <RecordSale product={p} stock={stockOf(p)} onChange={(stock, d) => setLive((l) => ({ ...l, [p.id]: { stock, sales: Math.max(0, salesOf(p) + d) } }))} />
+                </td>
+              )}
               <td className="relative text-right">
                 <button onClick={() => setMenu(menu === p.id ? null : p.id)} className="rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={`Actions for ${p.title}`} aria-expanded={menu === p.id}>
                   <MoreHorizontal className="h-4 w-4" />

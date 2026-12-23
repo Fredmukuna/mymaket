@@ -120,18 +120,19 @@ export async function getAccounts(): Promise<AccountRow[]> {
 
 /* ───────────────────────── Activity feed ───────────────────────── */
 
-export interface Activity { id: string; kind: "account" | "store" | "product" | "order" | "report" | "payout"; text: string; strong: string; extra?: string; at: string; href?: string }
+export interface Activity { id: string; kind: "account" | "store" | "product" | "order" | "report" | "payout" | "sale"; text: string; strong: string; extra?: string; at: string; href?: string }
 
 export async function getActivity(limit = 12): Promise<Activity[]> {
   if (isDemoMode) return DEMO_ACTIVITY;
   const db = getAdminSupabase();
-  const [users, stores, products, orders, reports, payouts] = await Promise.all([
+  const [users, stores, products, orders, reports, payouts, sales] = await Promise.all([
     db.from("imaket_users").select("id, full_name, email, created_at").order("created_at", { ascending: false }).limit(limit),
     db.from("imaket_creators").select("id, store_name, handle, status, created_at").order("created_at", { ascending: false }).limit(limit),
     db.from("imaket_products").select("id, title, created_at, creator:imaket_creators(store_name)").order("created_at", { ascending: false }).limit(limit),
     db.from("imaket_orders").select("id, total, currency, paid_at, items:imaket_order_items(title)").not("paid_at", "is", null).order("paid_at", { ascending: false }).limit(limit),
     db.from("imaket_reports").select("id, listing, created_at").order("created_at", { ascending: false }).limit(limit),
     db.from("imaket_payouts").select("id, amount, currency, requested_at, creator:imaket_creators(store_name)").order("requested_at", { ascending: false }).limit(limit),
+    db.from("imaket_recorded_sales").select("id, title, quantity, created_at, creator:imaket_creators(store_name)").gt("quantity", 0).order("created_at", { ascending: false }).limit(limit),
   ]);
   const money = (n: number, c: string) => new Intl.NumberFormat("en", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(Number(n)).replace("ZMW", "K");
   const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
@@ -141,6 +142,7 @@ export async function getActivity(limit = 12): Promise<Activity[]> {
     ...(products.data ?? []).map((p) => ({ id: `p${p.id}`, kind: "product" as const, strong: one(p.creator as { store_name: string } | { store_name: string }[])?.store_name ?? "A store", text: "added a product:", extra: p.title, at: p.created_at, href: "/admin/moderation" })),
     ...(orders.data ?? []).map((o) => ({ id: `o${o.id}`, kind: "order" as const, strong: `New order ${money(o.total, o.currency)}`, text: "—", extra: (o.items as { title: string }[] | null)?.map((i) => i.title).join(", ") ?? "", at: o.paid_at as string, href: "/admin/transactions" })),
     ...(reports.data ?? []).map((r) => ({ id: `r${r.id}`, kind: "report" as const, strong: "A listing was reported:", text: "", extra: r.listing, at: r.created_at, href: "/admin/moderation" })),
+    ...(sales.data ?? []).map((r) => ({ id: `w${r.id}`, kind: "sale" as const, strong: one(r.creator as { store_name: string } | { store_name: string }[])?.store_name ?? "A store", text: `sold ${r.quantity} ×`, extra: r.title, at: r.created_at, href: "/admin/transactions" })),
     ...(payouts.data ?? []).map((p) => ({ id: `y${p.id}`, kind: "payout" as const, strong: one(p.creator as { store_name: string } | { store_name: string }[])?.store_name ?? "A store", text: `asked for a payout of ${money(p.amount, p.currency)}`, at: p.requested_at, href: "/admin/payouts" })),
   ];
   return all.filter((a) => a.at).sort((a, b) => +new Date(b.at) - +new Date(a.at)).slice(0, limit);
@@ -164,7 +166,15 @@ export async function getTopSellers(days = 30): Promise<{ stores: Row[]; product
     if (c) stores.set(c.store_name, (stores.get(c.store_name) ?? 0) + Number(i.line_total));
     products.set(i.title, (products.get(i.title) ?? 0) + q);
   }
-  const top = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([label, value]) => ({ label, value: Math.round(value) }));
+  // Sales stores recorded after WhatsApp orders count too.
+  const { data: rec } = await getAdminSupabase().from("imaket_recorded_sales")
+    .select("title, quantity, unit_price, creator:imaket_creators(store_name)").gte("created_at", since).limit(20000);
+  for (const r of (rec ?? []) as { title: string; quantity: number; unit_price: number; creator: { store_name: string } | { store_name: string }[] | null }[]) {
+    const c = Array.isArray(r.creator) ? r.creator[0] : r.creator;
+    if (c) stores.set(c.store_name, (stores.get(c.store_name) ?? 0) + Number(r.unit_price) * r.quantity);
+    products.set(r.title, (products.get(r.title) ?? 0) + r.quantity);
+  }
+  const top = (m: Map<string, number>) => [...m].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([label, value]) => ({ label, value: Math.round(value) }));
   return { stores: top(stores), products: top(products) };
 }
 
@@ -203,10 +213,24 @@ const DEMO_ACCOUNTS: AccountRow[] = [
 ];
 const DEMO_ACTIVITY: Activity[] = [
   { id: "1", kind: "store", strong: "Chanda Prints", text: "opened a store", at: ago(0.03) },
-  { id: "2", kind: "order", strong: "New order K480", text: "—", extra: "Chitenge Weekender Tote", at: ago(0.1) },
+  { id: "2", kind: "sale", strong: "Thandi Makes", text: "sold 2 ×", extra: "Chitenge Weekender Tote", at: ago(0.1) },
   { id: "3", kind: "product", strong: "Thandi Wellness", text: "added a product:", extra: "Ndola Wedding Planner", at: ago(0.25) },
   { id: "4", kind: "account", strong: "Natasha Phiri", text: "created an account", at: ago(1) },
   { id: "5", kind: "report", strong: "A listing was reported:", text: "", extra: "Copy of Lusaka Planner", at: ago(1.2) },
   { id: "6", kind: "payout", strong: "Harare Threads", text: "asked for a payout of K2,300", at: ago(2) },
   { id: "7", kind: "order", strong: "New order K150", text: "—", extra: "The Lusaka Budget Planner", at: ago(3) },
 ];
+
+/** Sales stores recorded after WhatsApp orders, for the admin Overview. */
+export async function getRecordedSales(days = 30): Promise<{ count: number; value: number; today: number }> {
+  if (isDemoMode) return { count: 412, value: 96350, today: 14 };
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const { data } = await getAdminSupabase().from("imaket_recorded_sales").select("quantity, unit_price, created_at").gte("created_at", since).limit(50000);
+  let count = 0, value = 0, t = 0;
+  for (const r of (data ?? []) as { quantity: number; unit_price: number; created_at: string }[]) {
+    count += r.quantity; value += r.quantity * Number(r.unit_price);
+    if (new Date(r.created_at) >= today) t += r.quantity;
+  }
+  return { count, value, today: t };
+}
