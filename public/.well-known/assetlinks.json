@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.mymaket.twa",
+        "sha256_cert_fingerprints": ["E8:F8:EC:54:E2:6F:F9:5A:9A:2B:98:04:D2:F8:94:CF:05:40:62:72:CD:30:1E:D0:2E:F1:FD:62:A7:4B:60:86"]
+      }
+    }]
