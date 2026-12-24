@@ -3,6 +3,8 @@ import { Logo } from "./logo";
 import { CartButton, CartDrawer } from "./cart-drawer";
 import { MobileNav } from "./mobile-nav";
 import { AccountMenu } from "./account-menu";
+import { AppBackButton, AppTabBar } from "./app-tab-bar";
+import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getSiteFlags } from "@/lib/site-flags";
 
@@ -31,10 +33,11 @@ export async function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-lime text-black">
+      <header className="app-header sticky top-0 z-40 bg-lime text-black">
         <div className="relative flex h-[62px] items-center px-2.5 sm:px-3">
           {/* mobile: account left */}
-          <div className="lg:hidden"><AccountMenu user={user} compact /></div>
+          <div className="web-only lg:hidden"><AccountMenu user={user} compact /></div>
+          <AppBackButton />
 
           <nav className="hidden min-w-0 max-w-[calc(50%-90px)] items-center gap-0.5 overflow-x-auto scrollbar-none lg:flex" aria-label="Main">
             {nav.map(([href, label]) => (
@@ -48,12 +51,18 @@ export async function SiteHeader() {
 
           <div className="ml-auto flex items-center gap-1">
             <div className="hidden lg:block"><AccountMenu user={user} /></div>
-            <CartButton />
-            <MobileNav signedIn={!!user} hidden={[...hidden]} />
+            <div className="web-only flex items-center gap-1">
+              <CartButton />
+              <MobileNav signedIn={!!user} hidden={[...hidden]} />
+            </div>
           </div>
         </div>
       </header>
       <CartDrawer whatsapp={flags.whatsapp_ordering} />
+      <Suspense fallback={null}>
+        <AppTabBar signedIn={!!user}
+          accountHref={!user ? "/login" : user.isAdmin ? "/admin" : user.isCreator ? "/creator" : "/dashboard"} />
+      </Suspense>
     </>
   );
 }

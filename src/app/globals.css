@@ -89,3 +89,15 @@
 @media (prefers-reduced-motion: reduce) {
   .loader { animation-duration: 1s, 4s !important; }
 }
+
+/* ---------- App mode (installed app, or ?app=1) ---------- */
+html:not([data-app]) .app-only { display: none !important; }
+html[data-app] .web-only { display: none !important; }
+html[data-app] body {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+html[data-app] body:has(.app-buybar) { padding-bottom: calc(64px + 76px + env(safe-area-inset-bottom)); }
+html[data-app] .app-header { padding-top: env(safe-area-inset-top); }
+html[data-app] .app-header > div { height: 56px; }

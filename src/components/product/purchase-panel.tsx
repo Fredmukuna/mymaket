@@ -120,6 +120,26 @@ export function PurchasePanel({ product: p, whatsapp }: {
           <span><b>Stay safe:</b> confirm the item and price with the seller before you pay. myMaket never asks you for money or your PIN.</span>
         </p>
       )}
+
+      {/* App mode: buy bar pinned above the tab bar, like a shopping app. */}
+      <div className="app-buybar app-only fixed inset-x-0 z-30 flex items-center gap-3 border-t border-black/10 bg-white px-4 py-3"
+        style={{ bottom: "calc(64px + env(safe-area-inset-bottom))" }}>
+        <div className="min-w-0">
+          <p className="text-lg font-semibold leading-tight">{formatMoney(p.pay_what_you_want ? customNum || p.price : p.price, p.currency)}</p>
+          <p className="truncate text-xs text-muted">{soldOut ? "Sold out" : low ? `Only ${low} left` : whatsapp?.store ?? p.title}</p>
+        </div>
+        {whatsapp ? (
+          <button disabled={soldOut || !whatsapp.number} onClick={orderOnWhatsApp}
+            className="ml-auto inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 text-base font-semibold text-black active:bg-[#1EBE5A] disabled:opacity-50">
+            <WhatsAppIcon className="h-5 w-5" /> {whatsapp.number ? "Order on WhatsApp" : "Not taking orders yet"}
+          </button>
+        ) : (
+          <button disabled={soldOut} onClick={() => addToCart(false)}
+            className="ml-auto h-12 flex-1 rounded-full bg-brand px-4 text-base font-semibold text-white disabled:opacity-50">
+            {soldOut ? "Sold out" : "Add to Cart"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

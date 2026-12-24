@@ -35,8 +35,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       )}
       <SiteHeader />
       <main id="main">{children}</main>
-      <SiteFooter />
-      {flags.newsletter_popup_enabled && <NewsletterPopup title={c.newsletter_title} text={c.newsletter_text} />}
+      <div className="web-only"><SiteFooter /></div>
+      {flags.newsletter_popup_enabled && <div className="web-only"><NewsletterPopup title={c.newsletter_title} text={c.newsletter_text} /></div>}
       <Suspense fallback={null}><PageTracker /></Suspense>
     </>
   );
