@@ -2,14 +2,16 @@
   "name": "imaket",
   "version": "1.0.0",
   "private": true,
-  "description": "myMaket — a modern African creator marketplace (digital products, courses, services, tickets & physical goods).",
+  "description": "myMaket \u2014 a modern African creator marketplace (digital products, courses, services, tickets & physical goods).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
-    "test": "node --experimental-strip-types --no-warnings tests/pricing.test.ts"
+    "test": "node --experimental-strip-types --no-warnings tests/pricing.test.ts",
+    "prebuild": "node scripts/copy-ort.mjs",
+    "predev": "node scripts/copy-ort.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -19,6 +21,7 @@
     "lucide-react": "^1.58.0",
     "next": "^15.5.28",
     "next-themes": "^0.4.6",
+    "onnxruntime-web": "1.23.2",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Check, ExternalLink, ImagePlus, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Pencil, Plus, Scissors, Sparkles, Trash2, Undo2 } from "lucide-react";
 import type { Look } from "@/lib/data/runway";
 import type { Product } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { EmptyState, Input, Switch } from "@/components/ui/primitives";
 import { uploadOne } from "@/components/dashboard/file-upload";
+import { preloadBackgroundRemover, removeBackground } from "@/lib/remove-background";
 import { cn, formatMoney } from "@/lib/utils";
 
 type Draft = { id?: string; title: string; photo_url: string | null; photo_style: "cutout" | "card"; product_ids: string[]; status: "draft" | "live" };
@@ -116,6 +117,25 @@ function LookForm({ draft, products, onClose, onSaved, call }: {
   const [saving, setSaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const up = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+  const [cutting, setCutting] = useState<string | null>(null);
+  const [before, setBefore] = useState<{ url: string; style: Draft["photo_style"] } | null>(null);
+
+  async function cutOut() {
+    if (!d.photo_url) return;
+    setCutting("Getting ready… (the first time takes a little longer)");
+    try {
+      const src = await fetch(d.photo_url).then((r) => { if (!r.ok) throw new Error(); return r.blob(); })
+        .catch(() => { throw new Error("Couldn't open this photo. Try choosing it again."); });
+      setCutting("Removing the background…");
+      const png = await removeBackground(src);
+      setCutting("Saving the cut-out…");
+      const res = await uploadOne(new File([png], "runway-cutout.png", { type: "image/png" }), "imaket-covers", () => {});
+      setBefore({ url: d.photo_url, style: d.photo_style });
+      up({ photo_url: res.url ?? null, photo_style: "cutout" });
+      toast.success("Background removed. Check the edges look right.");
+    } catch (e) { toast.error((e as Error).message || "Couldn't remove the background. Try a photo with a plainer background."); }
+    finally { setCutting(null); }
+  }
 
   async function pick(f?: File) {
     if (!f) return;
@@ -124,7 +144,9 @@ function LookForm({ draft, products, onClose, onSaved, call }: {
     try {
       setProgress(0);
       const res = await uploadOne(f, "imaket-covers", setProgress);
-      up({ photo_url: res.url ?? null, photo_style: f.type === "image/png" ? "cutout" : d.photo_style });
+      setBefore(null);
+      up({ photo_url: res.url ?? null, photo_style: f.type === "image/png" ? "cutout" : "card" });
+      if (f.type !== "image/png") preloadBackgroundRemover();
     } catch (e) { toast.error((e as Error).message); } finally { setProgress(null); }
   }
   async function save() {
@@ -155,9 +177,10 @@ function LookForm({ draft, products, onClose, onSaved, call }: {
           <button type="button" onClick={() => input.current?.click()}
             className={cn("relative flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed text-sm text-muted hover:border-brand hover:text-brand",
               d.photo_style === "cutout" ? "bg-gradient-to-b from-white to-[#f1f1ee]" : "bg-surface-2/40")}>
+            {cutting && <span className="absolute inset-x-3 bottom-3 z-10 rounded-xl bg-black/80 px-3 py-2 text-xs font-semibold text-white" role="status">{cutting}</span>}
             {d.photo_url
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={d.photo_url} alt="" className={cn("absolute inset-0 h-full w-full", d.photo_style === "cutout" ? "object-contain p-3" : "object-cover")} />
+              ? <img src={d.photo_url} alt="" className={cn("absolute inset-0 h-full w-full", d.photo_style === "cutout" ? "object-contain p-3" : "object-cover", cutting && "animate-pulse opacity-60")} />
               : progress !== null ? <span>Uploading {progress}%</span>
               : <><ImagePlus className="h-6 w-6" /> Add a full-body photo<span className="px-4 text-center text-xs">Head to shoes, plain background</span></>}
           </button>
@@ -168,6 +191,16 @@ function LookForm({ draft, products, onClose, onSaved, call }: {
               <button type="button" onClick={() => up({ photo_url: null, photo_style: "card" })} className="text-muted hover:text-danger">Remove</button>
             </div>
           )}
+          {d.photo_url && d.photo_style !== "cutout" && (
+            <Button type="button" variant="black" className="mt-3 w-full" onClick={cutOut} loading={!!cutting}>
+              <Scissors className="h-4 w-4" /> Remove background
+            </Button>
+          )}
+          {before && d.photo_style === "cutout" && !cutting && (
+            <button type="button" onClick={() => { up({ photo_url: before.url, photo_style: before.style }); setBefore(null); }}
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"><Undo2 className="h-4 w-4" /> Undo, use the original</button>
+          )}
+          {d.photo_url && d.photo_style !== "cutout" && <p className="mt-2 text-xs text-muted">Free, and works on your phone. Best with one person against a plain wall.</p>}
           {d.photo_url && (
             <div className="mt-4">
               <Switch checked={d.photo_style === "cutout"} onChange={(v) => up({ photo_style: v ? "cutout" : "card" })}
