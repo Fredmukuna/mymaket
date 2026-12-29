@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth";
 import { getSiteFlags } from "@/lib/site-flags";
 
 export const NAV = [
+  ["/runway", "Runway"],
   ["/marketplace", "All Products"],
   ["/marketplace?audience=men", "Men"],
   ["/marketplace?audience=women", "Women"],

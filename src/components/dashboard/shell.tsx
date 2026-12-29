@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3, Banknote, Boxes, CreditCard, Download, ExternalLink, Gavel, Heart, LayoutDashboard, LogOut, Menu,
-  Package, Percent, Receipt, Settings, ShieldCheck, Store, Tags, UserCog, Users, Share2, X, Megaphone, Eye, UserPlus } from "lucide-react";
+  Package, Percent, Receipt, Settings, ShieldCheck, Store, Tags, UserCog, Users, Share2, X, Megaphone, Eye, UserPlus , Sparkles } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { NotificationDropdown } from "./notification-dropdown";
 import { Avatar } from "@/components/ui/primitives";
@@ -22,6 +22,7 @@ const NAV: Record<Area, { group?: string; items: NavItem[] }[]> = {
     { items: [
       { href: "/creator", label: "Overview", icon: LayoutDashboard, exact: true },
       { href: "/creator/products", label: "Products", icon: Package },
+      { href: "/creator/runway", label: "Runway looks", icon: Sparkles },
       { href: "/creator/orders", label: "Orders", icon: Receipt },
       { href: "/creator/customers", label: "Customers", icon: Users },
       { href: "/creator/analytics", label: "Analytics", icon: BarChart3 },

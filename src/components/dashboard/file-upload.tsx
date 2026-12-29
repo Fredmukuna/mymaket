@@ -18,7 +18,7 @@ export interface UploadedFile { path: string; name: string; size: number; mime: 
  * signed upload URL from /api/uploads (so large videos never pass through
  * our server). Shows real progress via XHR.
  */
-async function uploadOne(file: File, bucket: "imaket-covers" | "imaket-product-files", onProgress: (p: number) => void): Promise<UploadedFile> {
+export async function uploadOne(file: File, bucket: "imaket-covers" | "imaket-product-files", onProgress: (p: number) => void): Promise<UploadedFile> {
   const res = await fetch("/api/uploads", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
