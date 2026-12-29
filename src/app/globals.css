@@ -112,6 +112,8 @@ html[data-app] .rw-stage { height: calc(100svh - 56px - 64px - env(safe-area-ins
 .rw-body { height: 100%; transform-origin: 50% 100%; }
 .rw-body img { height: 100%; width: auto; display: block; user-select: none; -webkit-user-drag: none; }
 .rw-fig::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -2.2%; height: 4.5%; border-radius: 50%; background: radial-gradient(closest-side, #0003, #0000); z-index: -1; }
+.rw-half .rw-body img { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%); mask-image: linear-gradient(to bottom, #000 72%, transparent 99%); }
+.rw-half::after { opacity: 0; }
 .rw-card .rw-body { aspect-ratio: 18 / 25; border-radius: 22px; overflow: hidden; background: #f4f4f2; box-shadow: 0 18px 40px -18px #0006; }
 .rw-card .rw-body img { width: 100%; height: 100%; object-fit: cover; }
 .rw-noimg { display: grid; place-items: center; height: 100%; aspect-ratio: 18 / 25; padding: 16px; text-align: center; font-weight: 600; background: #f4f4f2; border-radius: 22px; }

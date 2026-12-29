@@ -24,6 +24,8 @@ export function Runway({ looks }: { looks: RunwayLook[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1280, h: 760 });
   const [ratio, setRatio] = useState<Record<string, number>>({});
+  // cut-outs that run off the bottom of the photo (head to thighs, not head to feet)
+  const [cropped, setCropped] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const order0 = useMemo(() => looks.filter((l) => filter === "all" || l.audience === filter || l.audience === null), [looks, filter]);
   const [order, setOrder] = useState(order0.map((l) => l.id));
@@ -45,6 +47,12 @@ export function Runway({ looks }: { looks: RunwayLook[] }) {
     if (rm.matches) setPlaying(false);
     const t = setTimeout(() => setWalking(false), 1800);
     return () => { ro.disconnect(); clearTimeout(t); };
+  }, []);
+
+  const measure = useCallback((l: RunwayLook, i: HTMLImageElement) => {
+    if (!i.naturalHeight) return;
+    setRatio((r) => (r[l.id] ? r : { ...r, [l.id]: i.naturalWidth / i.naturalHeight }));
+    if (l.style === "cutout") setCropped((c) => (l.id in c ? c : { ...c, [l.id]: runsOffBottom(i) }));
   }, []);
 
   const narrow = size.w < 700;
@@ -95,7 +103,8 @@ export function Runway({ looks }: { looks: RunwayLook[] }) {
     else if (k >= 0) { [x, h] = slots[Math.min(k, slots.length - 1)]; o = k > 4 ? 0.55 : 1; blur = k > 3 ? (k - 3) * 1.6 : 0; z = 20 - k; }
     // a cut-out wider than a standing person is a garment on its own (a shirt, a bag): show it smaller
     const garment = l.style === "cutout" && r > 0.62;
-    const hh = (size.h - floor - 70) * (h / 80) * (l.style === "card" ? (narrow ? 0.56 : 0.66) : garment ? 0.5 : 1);
+    const half = l.style === "cutout" && !garment && cropped[id];
+    const hh = (size.h - floor - 70) * (h / 80) * (l.style === "card" ? (narrow ? 0.56 : 0.66) : garment ? 0.5 : half ? 0.74 : 1);
     let left = (size.w * x) / 100 - (hh * r) / 2;
     // keep the look in front clear of the words on the left
     if (k === 0 && id !== leaving) left = narrow ? Math.max(left, size.w * 0.5) : Math.max(left, Math.min(390, size.w * 0.3));
@@ -129,13 +138,16 @@ export function Runway({ looks }: { looks: RunwayLook[] }) {
         {looks.filter((l) => order0.some((o) => o.id === l.id)).map((l) => {
           const isFront = l.id === order[0] && l.id !== leaving;
           return (
-            <div key={l.id} className={`rw-fig${isFront ? " rw-front" : ""}${l.id === leaving ? " rw-leaving" : ""}${l.style === "card" ? " rw-card" : ""}`}
+            <div key={l.id} className={`rw-fig${isFront ? " rw-front" : ""}${l.id === leaving ? " rw-leaving" : ""}${l.style === "card" ? " rw-card" : ""}${cropped[l.id] ? " rw-half" : ""}`}
               style={pos(l.id)} aria-hidden={!isFront}>
               <div className="rw-body">
                 {l.photo
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={l.photo} alt={isFront ? `${l.title}, from ${l.store.name}` : ""} draggable={false}
-                      onLoad={(e) => { const i = e.currentTarget; if (i.naturalHeight) setRatio((r) => ({ ...r, [l.id]: i.naturalWidth / i.naturalHeight })); }} />
+                      crossOrigin={l.style === "cutout" ? "anonymous" : undefined}
+                      // a photo can finish loading before the page wakes up, so also measure it on mount
+                      ref={(i) => { if (i?.complete && i.naturalHeight && !(l.id in ratio)) measure(l, i); }}
+                      onLoad={(e) => measure(l, e.currentTarget)} />
                   : <span className="rw-noimg">{l.title}</span>}
               </div>
               {isFront && <button className="rw-hit" onClick={() => setOpen(true)} aria-label={`Shop the look: ${l.title}`} />}
@@ -250,4 +262,17 @@ function LookPanel({ look, open, onClose }: { look: RunwayLook; open: boolean; o
       </div>
     </div>
   );
+}
+
+/** True when the person is cut off at the bottom edge: the figure reaches the bottom of the photo and is solid across a wide part of it (legs or a body cut off, not two feet). */
+function runsOffBottom(img: HTMLImageElement) {
+  try {
+    const w = Math.min(200, img.naturalWidth), h = Math.max(1, Math.round((img.naturalHeight * w) / img.naturalWidth));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true })!; g.drawImage(img, 0, 0, w, h);
+    const rows = g.getImageData(0, h - 2, w, 2).data;
+    let solid = 0;
+    for (let x = 0; x < w; x++) if (rows[(w + x) * 4 + 3] > 160) solid++;
+    return solid / w > 0.2;
+  } catch { return false; }
 }
