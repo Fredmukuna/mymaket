@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test": "node --experimental-strip-types --no-warnings tests/pricing.test.ts",
-    "prebuild": "node scripts/copy-ort.mjs",
-    "predev": "node scripts/copy-ort.mjs"
+    "predev": "node scripts/copy-ort.mjs",
+    "update-ort": "node scripts/copy-ort.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

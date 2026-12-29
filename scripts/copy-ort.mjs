@@ -1,5 +1,5 @@
 // Copies the onnxruntime-web files that "Remove background" loads in the browser into
-// public/ort, so they're served from our own site (only fetched when a seller uses it).
+// public/ort (committed, so Vercel serves them). Run "npm run update-ort" after upgrading onnxruntime-web.
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
