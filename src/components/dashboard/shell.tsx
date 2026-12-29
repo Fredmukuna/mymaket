@@ -53,6 +53,7 @@ const NAV: Record<Area, { group?: string; items: NavItem[] }[]> = {
       { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
       { href: "/admin/visitors", label: "Visitors", icon: Eye },
       { href: "/admin/accounts", label: "New accounts", icon: UserPlus },
+      { href: "/admin/runway", label: "Runway", icon: Sparkles },
       { href: "/admin/moderation", label: "Moderation", icon: Gavel },
       { href: "/admin/creators", label: "Creators", icon: Store },
       { href: "/admin/users", label: "Users", icon: UserCog },

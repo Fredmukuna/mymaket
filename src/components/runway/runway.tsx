@@ -93,7 +93,9 @@ export function Runway({ looks }: { looks: RunwayLook[] }) {
     let [x, h] = enter, o = 0, blur = 6, z = 1;
     if (id === leaving) { [x, h] = exit; o = 0; blur = 4; z = 25; }
     else if (k >= 0) { [x, h] = slots[Math.min(k, slots.length - 1)]; o = k > 4 ? 0.55 : 1; blur = k > 3 ? (k - 3) * 1.6 : 0; z = 20 - k; }
-    const hh = (size.h - floor - 70) * (h / 80) * (l.style === "card" ? (narrow ? 0.56 : 0.66) : 1);
+    // a cut-out wider than a standing person is a garment on its own (a shirt, a bag): show it smaller
+    const garment = l.style === "cutout" && r > 0.62;
+    const hh = (size.h - floor - 70) * (h / 80) * (l.style === "card" ? (narrow ? 0.56 : 0.66) : garment ? 0.5 : 1);
     let left = (size.w * x) / 100 - (hh * r) / 2;
     // keep the look in front clear of the words on the left
     if (k === 0 && id !== leaving) left = narrow ? Math.max(left, size.w * 0.5) : Math.max(left, Math.min(390, size.w * 0.3));

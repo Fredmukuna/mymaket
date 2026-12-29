@@ -234,3 +234,34 @@ export async function getRecordedSales(days = 30): Promise<{ count: number; valu
   }
   return { count, value, today: t };
 }
+
+// ---------- Runway (admin) ----------
+export interface RunwayAdminProduct { id: string; title: string; cover_url: string; store: string; creator_id: string; price: number; currency: string }
+export interface RunwayAdminLook { id: string; title: string; photo_url: string | null; photo_style: "cutout" | "card"; status: string; store: string; products: number }
+
+/** Every look on the runway, and the live clothes that still walk it as plain photo cards. */
+export async function getRunwayAdmin(): Promise<{ looks: RunwayAdminLook[]; cards: RunwayAdminProduct[] }> {
+  if (isDemoMode) {
+    return {
+      looks: [],
+      cards: [1, 2, 3].map((i) => ({ id: `demo-card-${i}`, title: ["Linen suit", "Column gown", "Kaunda suit"][i - 1], cover_url: `/runway-demo/photo${i}.jpg`,
+        store: "Jack Clothing Brand", creator_id: "cr-mutale", price: [1250, 1650, 890][i - 1], currency: "ZMW" })),
+    };
+  }
+  const db = getAdminSupabase();
+  const [{ data: looks }, { data: products }] = await Promise.all([
+    db.from("imaket_looks").select("id, title, photo_url, photo_style, status, product_ids, creator:imaket_creators(store_name)").order("created_at", { ascending: false }),
+    db.from("imaket_products").select("id, title, cover_url, price, currency, creator_id, creator:imaket_creators!inner(store_name, status)")
+      .eq("status", "published").eq("type", "physical").eq("creator.status", "active").not("cover_url", "is", null)
+      .order("published_at", { ascending: false }).limit(60),
+  ]);
+  type L = { id: string; title: string; photo_url: string | null; photo_style: "cutout" | "card"; status: string; product_ids: string[]; creator: { store_name: string } | null };
+  type P = { id: string; title: string; cover_url: string; price: number; currency: string; creator_id: string; creator: { store_name: string } | null };
+  const ls = (looks as unknown as L[] | null) ?? [];
+  const used = new Set(ls.flatMap((l) => l.product_ids));
+  return {
+    looks: ls.map((l) => ({ id: l.id, title: l.title, photo_url: l.photo_url, photo_style: l.photo_style, status: l.status, store: l.creator?.store_name ?? "", products: l.product_ids.length })),
+    cards: ((products as unknown as P[] | null) ?? []).filter((p) => !used.has(p.id))
+      .map((p) => ({ id: p.id, title: p.title, cover_url: p.cover_url, store: p.creator?.store_name ?? "", creator_id: p.creator_id, price: p.price, currency: p.currency })),
+  };
+}
